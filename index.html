@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121315">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>המאמן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&family=Karantina:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ea,#121315);--surface:light-dark(#ffffff,#1d1f22);--line:light-dark(#e2ddd2,#2e3034);
+--ink:light-dark(#141414,#f1ede4);--mute:light-dark(#5f5b53,#a3a09a);
+--accent:#ff5a1f;--accent-ink:light-dark(#c63d0a,#ff7a45);--shout:#ffe14d;--ok:light-dark(#1f8f4e,#5fd38a);--err:light-dark(#c0262d,#ff6b6b);
+--hard:light-dark(#141414,#f1ede4);--r:10px;--r-lg:24px;
+--disp:700 1em/.85 Karantina,Heebo,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:var(--r);padding:0 16px;font-weight:700;border:2px solid transparent;background:none;transition:transform .12s,box-shadow .12s,filter .12s}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--shout);outline-offset:2px}
+.pri{background:var(--accent);color:#fff;border-color:#111;box-shadow:4px 4px 0 var(--hard)}
+.pri:hover{filter:brightness(1.07)}.pri:active,.sec:active{transform:translate(3px,3px);box-shadow:none}
+.pri:disabled{opacity:.5;cursor:default}
+.sec{border-color:var(--ink);background:transparent}
+.ghost{color:var(--mute);font-weight:600;padding:0 10px}
+.danger{color:var(--err)}
+input,select,textarea{width:100%;font-size:16px;min-height:44px;padding:8px 12px;border-radius:var(--r);background:var(--surface);border:2px solid var(--line)}
+textarea{min-height:88px;resize:vertical}
+input[aria-invalid=true]{border-color:var(--err)}
+label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+.field{margin-bottom:16px}.hint{font-size:13px;color:var(--mute);margin-top:4px}.err{font-size:13px;color:var(--err);margin-top:4px}
+.wrap{max-width:1000px;margin:auto;padding:0 16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;max-width:1000px;margin:auto}
+.brand{font:var(--disp);font-size:40px;color:var(--accent)}
+.date{color:var(--mute);font-size:14px}
+.big{font:var(--disp);font-size:clamp(64px,18vw,112px);color:var(--accent);margin:4px 0 6px;overflow-wrap:anywhere}
+.num{font:var(--disp);font-size:52px;display:block;font-variant-numeric:tabular-nums}
+.lab{font-size:13px;color:var(--mute)}
+.sub{color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--surface);border-radius:var(--r);padding:16px}
+.stack{display:grid;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:var(--surface);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:2px;text-align:start;border:0;min-height:120px;font-weight:400}
+.tile.shout{background:var(--shout);color:#111;box-shadow:4px 4px 0 var(--accent)}.tile.shout .lab{color:#3d3a2a}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:auto}.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.alert{background:var(--shout);color:#111;border:2px solid #111;box-shadow:4px 4px 0 var(--accent);border-radius:var(--r);padding:12px 14px}
+.alert b{display:block;font-size:17px}
+.note{border-inline-start:4px solid var(--accent);padding:4px 12px;color:var(--mute);font-size:15px}
+.oops{background:light-dark(#fde8e8,#2e1719);color:var(--err);border-radius:var(--r);padding:10px 14px;font-size:15px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.ex:first-child{border-top:0}.ex b{font-weight:600}.ex small{color:var(--mute);font-size:13px;grid-column:1/-1}
+.ex .w{font-weight:800;font-variant-numeric:tabular-nums;text-align:end}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{background:var(--surface);border-radius:8px;padding:8px 4px;text-align:center;font-size:13px;min-height:72px}
+.day.on{outline:2px solid var(--accent)}.day b{display:block;font-size:15px}.day .s{font-size:18px}
+.done{color:var(--ok)}.miss{color:var(--err)}
+nav.tabs{position:fixed;inset-inline:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current=page]{color:var(--accent)}
+section.view{padding:6px 0 24px}
+section.view>h2{font:var(--disp);font-size:56px;margin:8px 0 14px}
+h3{font-size:20px;margin-bottom:8px}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;padding:16px 0 40px}
+.overlay[hidden]{display:none}
+.dialog{position:fixed;inset:0;background:rgb(0 0 0/.55);z-index:20;display:grid;place-items:end center;padding:12px}
+.dialog[hidden]{display:none}
+.dialog .card{width:min(520px,100%);max-height:90vh;overflow:auto;border:2px solid var(--ink)}
+.steps{display:flex;gap:6px;margin:10px 0 18px}.steps i{flex:1;height:6px;border-radius:6px;background:var(--line)}.steps i.on{background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);border-radius:99px;min-height:40px;padding:0 14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sos{background:var(--shout);color:#111;border-color:#111}
+.sosopt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:start;min-height:60px;padding:8px 14px;border-color:var(--line);font-weight:400}
+.sosopt:hover{border-color:var(--accent)}.sosopt b{font-size:17px}
+.rpe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.timer{font:var(--disp);font-size:clamp(90px,30vw,160px);text-align:center;color:var(--shout);font-variant-numeric:tabular-nums}
+.sk{display:grid;gap:10px}.sk i{display:block;height:16px;border-radius:6px;background:linear-gradient(90deg,var(--line) 0 40%,var(--surface) 50%,var(--line) 60%);background-size:300% 100%;animation:sh 1.3s infinite linear}
+.sk i:first-child{height:70px;width:60%}
+@keyframes sh{to{background-position:-150% 0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+.pop{animation:pop .6s ease-out both}
+#toast{position:fixed;bottom:96px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;z-index:30;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+#toast.on{opacity:1;transform:none}
+svg.chart{width:100%;height:180px;display:block}
+.wbar{display:grid;grid-template-columns:70px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.wbar .bar{margin:0}
+.meal{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.meal:first-child{border-top:0}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.local{background:var(--surface);color:var(--mute);font-size:13px;text-align:center;padding:6px}
+@media(min-width:1000px){.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}.grid2.t4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="localNote" class="local" hidden>הנתונים נשמרים כרגע רק במכשיר הזה. המאמן היומי לא יראה אותם.</div>
+<header class="top">
+  <div><div class="brand">המאמן</div><div class="date" id="today"></div></div>
+</header>
+<main class="wrap" id="view"><div class="sk" aria-label="טוען"><i></i><i></i><i></i><i></i></div></main>
+<nav class="tabs" aria-label="ניווט ראשי">
+  <a href="#today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>היום</a>
+  <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>תכנית</a>
+  <a href="#food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>תזונה</a>
+  <a href="#progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>התקדמות</a>
+  <a href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות</a>
+</nav>
+<div class="overlay" id="overlay" hidden></div>
+<div class="dialog" id="dialog" hidden role="dialog" aria-modal="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="app-shell.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const DSH=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const MON=['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'];
+const fmtDate=d=>`יום ${DSH[d.getDay()]} · ${d.getDate()} ${MON[d.getMonth()]}`;
+const todayKey=()=>key(new Date());
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+let toastT;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)};
+
+/* ---------- state & store ---------- */
+const S={profile:null,plan:null,settings:{strict:'hard',tts:true,cal:[]},logs:{},ready:false,local:false,err:null};
+const APP=window.coachApp||null; // האפליקציה העצמאית
+let db=null,tts=null,sample=null,mcp=null;
+const chains={};
+const LS='coach-local-v1';
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({profile:S.profile,plan:S.plan,settings:S.settings,logs:S.logs}))}catch(e){}}
+function put(path,obj){
+  const[c,id]=path.split('/');
+  if(c==='coach')S[id]=obj;else S.logs[id]=obj;
+  if(!db){saveLocal();return Promise.resolve()}
+  chains[path]=(chains[path]||Promise.resolve()).then(()=>db.doc(path).set(JSON.parse(JSON.stringify(obj)))).catch(e=>{S.err='לא הצלחתי לשמור. אנסה שוב כשיחזור חיבור.';saveLocal();render()});
+  return chains[path];
+}
+const saveLog=k=>put('logs/'+k,S.logs[k]);
+const log=k=>S.logs[k]||(S.logs[k]={date:k,workouts:[],skips:[],meals:[],water:0,postpones:0});
+
+/* ---------- coaching logic ---------- */
+function targets(p){
+  if(!p)return null;
+  const w=num(p.weight)||65,h=num(p.height)||165,a=num(p.age)||34;
+  let kcal=Math.round((10*w+6.25*h-5*a-161)*1.4);
+  const bf=p.bf==='כן';
+  if(p.goal==='ירידה במשקל')kcal-=bf?300:450;
+  if(p.goal==='עלייה במסת שריר')kcal+=200;
+  kcal=Math.max(kcal,bf?1800:1600);
+  kcal=Math.round(kcal/50)*50;
+  const protein=Math.min(Math.round(w*1.8/5)*5,140);
+  const water=Math.min(12,Math.round((w*35+(bf?700:0))/250));
+  return{kcal,protein,water};
+}
+function sched(dateObj){const p=S.plan;if(!p||!p.schedule||key(dateObj)<planStart())return null;const id=p.schedule[dateObj.getDay()];return id?p.workouts.find(w=>w.id===id)||null:null}
+function covered(k){
+  for(const l of Object.values(S.logs))for(const w of l.workouts||[]){if(w.forDate===k&&(w.status==='done'||w.status==='rest'||(w.status==='skipped'&&S.settings.strict==='normal')))return true}
+  return false;
+}
+function rested(k){return Object.values(S.logs).some(l=>(l.workouts||[]).some(w=>w.forDate===k&&w.status==='rest'))}
+function skippedToday(k){return (log(todayKey()).skips||[]).some(s=>s.forDate===k)}
+function planStart(){return S.plan?.start||todayKey()}
+function missed(){
+  const out=[],t=new Date();
+  for(let i=7;i>=1;i--){const d=addDays(t,-i),k=key(d);if(k<planStart())continue;const w=sched(d);if(w&&!covered(k))out.push({k,d,w})}
+  return out;
+}
+function current(){
+  const t=new Date(),k=key(t),w=sched(t);
+  if(S.logs[k]?.sosOff)return null;
+  if(S.settings.strict!=='normal'){const m=missed().filter(x=>!skippedToday(x.k));if(m.length)return{...m[0],late:true}}
+  if(w&&!covered(k)&&!skippedToday(k))return{k,d:t,w,late:false};
+  return null;
+}
+function streak(){
+  let n=0,t=new Date();
+  if(sched(t)?covered(key(t)):false)n++;
+  for(let i=1;i<400;i++){const d=addDays(t,-i),k=key(d);if(k<planStart())break;const w=sched(d);if(!w){n++;continue}if(covered(k))n++;else break}
+  return n;
+}
+function lastLoad(name){
+  const ks=Object.keys(S.logs).sort().reverse();
+  for(const k of ks)for(const w of S.logs[k].workouts||[]){if(w.alt)continue;const s=w.sets?.[name];if(s&&s.length){const kg=s.filter(x=>x.kg!=null).map(x=>x.kg);if(kg.length)return Math.max(...kg)}}
+  return null;
+}
+function weekStats(nWeeks){
+  const res=[],t=new Date(),start=addDays(t,-t.getDay());
+  for(let i=nWeeks-1;i>=0;i--){const ws=addDays(start,-7*i);let plan=0,done=0;
+    for(let j=0;j<7;j++){const d=addDays(ws,j),k=key(d);if(k<planStart()||d>t)continue;if(sched(d)&&!rested(k)){plan++;if(covered(k))done++}}
+    res.push({label:`${ws.getDate()}/${ws.getMonth()+1}`,plan,done})}
+  return res;
+}
+function weights(){return Object.keys(S.logs).sort().map(k=>({k,v:num(S.logs[k].weight)})).filter(x=>x.v)}
+function eatenToday(){const l=S.logs[todayKey()];const m=l?.meals||[];return{kcal:m.reduce((a,x)=>a+(num(x.kcal)||0),0),protein:m.reduce((a,x)=>a+(num(x.protein)||0),0)}}
+
+/* ---------- views ---------- */
+const views={today:vToday,plan:vPlan,food:vFood,progress:vProgress,settings:vSettings};
+function route(){const h=location.hash.slice(1);return views[h]?h:'today'}
+function render(){
+  $('today').textContent=fmtDate(new Date());
+  $('localNote').hidden=!S.local;
+  if(!S.ready)return;
+  if(!S.plan&&$('overlay').hidden){openOnboarding();}
+  const r=route();
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const f=document.activeElement?.id;
+  $('view').innerHTML=(S.err?`<p class="oops">${esc(S.err)}</p>`:'')+views[r]();
+  if(f&&$(f))$(f).focus();
+}
+
+function vToday(){
+  if(!S.plan)return `<section class="view"><h2>בואי נתחיל</h2><p>נבנה לך תכנית. 5 שאלות, 3 דקות.</p><button class="pri" data-a="onb">לשאלון</button></section>`;
+  const c=current(),t=new Date(),tk=key(t),todayW=sched(t),tg=S.plan.targets||targets(S.profile),eat=eatenToday(),l=S.logs[tk]||{},m=missed();
+  let hero;
+  const time=S.profile?.time||'20:30';
+  const post=(l.postpones||0)*30;
+  const shownTime=post?addMin(time,post):time;
+  const pr=c&&inProgress(c.k),cw=c&&(pr?.alt?altWorkout(pr.alt,pr.sos||{},c.w):c.w);
+  if(c){
+    const w=cw,extra=S.settings.strict==='brutal'&&c.late&&!pr?.alt?' + 10 דק׳ קנס':'';
+    hero=`<span class="lab">${c.late?'השלמה מ'+fmtDate(c.d):fmtDate(t)}</span>
+    <h1 class="big">${esc(w.name)}</h1>
+    <p class="sub">${esc(w.focus||'')} · ${esc(w.minutes||40)} דק׳${extra} · ${esc(shownTime)}</p>
+    ${c.late?`<div class="alert"><b>${S.settings.strict==='brutal'?'מצב בלי רחמים':'מצב קשוח'}: פספסת את אימון ${esc(DAYS[c.d.getDay()])}.</b>הוא עבר להיום. כדי לדלג צריך לכתוב סיבה.${m.length>1?` ומחכים עוד ${m.length-1} אחריו.`:''}</div>`:''}
+    <div class="row" style="margin-top:14px"><button class="pri" data-a="start" data-k="${c.k}">${pr?'המשך אימון':'התחילי אימון'}</button>
+    <button class="sos" data-a="sos" data-k="${c.k}" aria-label="SOS: חלופה ליום של עייפות, כאב, מחלה או מחזור">SOS</button>
+    <button class="sec" data-a="postpone">דחי ב־30 דק׳</button><button class="ghost" data-a="skip" data-k="${c.k}">דלגי</button></div>`;
+  }else if(l.sosOff){
+    const did=(l.workouts||[]).find(x=>x.alt&&x.status==='done'),st=(did||(l.workouts||[]).find(x=>x.status==='rest'))?.sos?.state;
+    hero=`<span class="lab">${fmtDate(t)}</span><h1 class="big pop">${did?'סגרת!':'מנוחה'}</h1><p class="sub">${did?`${esc(did.name)}: בוצע ונחשב.`:`מנוחת SOS${st?' · '+esc(st):''}. לא נספר כפספוס.${st==='מחלה'?' לשתות הרבה ולנוח.':''}`} ${nextText()}</p>${did?'':'<button class="ghost" data-a="sosundo">ביטול SOS, חזרה לאימון</button>'}`;
+  }else if(todayW&&covered(tk)){
+    hero=`<span class="lab">${fmtDate(t)}</span><h1 class="big pop">סגרת!</h1><p class="sub">${esc(todayW.name)} בוצע. ${nextText()}</p>`;
+  }else if(todayW&&skippedToday(tk)){
+    hero=`<span class="lab">${fmtDate(t)}</span><h1 class="big">מחר</h1><p class="sub">דילגת היום. ${S.settings.strict==='normal'?'מתקדמים לאימון הבא.':'האימון מחכה לך ביום הבא.'}</p>`;
+  }else{
+    hero=`<span class="lab">${fmtDate(t)}</span><h1 class="big">מנוחה</h1><p class="sub">היום מנוחה. 20 דקות הליכה נחשבות. ${nextText()}</p>`;
+  }
+  const lastW=weights().slice(-1)[0];
+  const preview=c?`<div class="card"><h3>מה באימון</h3>${cw.exercises.map(e=>`<div class="ex"><b>${esc(e.name)}</b><span class="w">${esc(e.sets)} × ${esc(e.reps)}</span><small>${esc(!pr?.alt&&lastLoad(e.name)!=null?'בפעם הקודמת '+lastLoad(e.name)+' ק״ג':e.load||'')}</small></div>`).join('')}</div>`:'';
+  return `<section class="view"><div class="cols"><div class="stack">${hero}${preview}</div>
+  <div class="stack" style="margin-top:8px">
+   <div class="grid2">
+    <div class="tile shout"><span class="lab">רצף</span><span class="num">${streak()}</span><span>ימים ברצף</span></div>
+    <button class="tile" data-a="food"><span class="lab">חלבון היום</span><span class="num">${Math.round(eat.protein)}<small style="font-size:.45em">/${tg.protein}</small></span><span class="bar"><i style="width:${Math.min(100,eat.protein/tg.protein*100)}%"></i></span></button>
+    <div class="tile"><span class="lab">מים (כוסות)</span><span class="num">${l.water||0}<small style="font-size:.45em">/${tg.water}</small></span><span class="row"><button class="sec" data-a="water" data-v="-1" aria-label="פחות כוס">−</button><button class="pri" data-a="water" data-v="1" aria-label="עוד כוס">+</button></span></div>
+    <button class="tile" data-a="weight"><span class="lab">משקל</span><span class="num">${lastW?lastW.v:'—'}</span><span class="lab">${l.weight?'נרשם היום':'הקישי לרישום בוקר'}</span></button>
+   </div>
+   ${weekStrip()}
+  </div></div></section>`;
+}
+function addMin(t,m){const[h,mi]=t.split(':').map(Number);const x=h*60+mi+m;return `${pad(Math.floor(x/60)%24)}:${pad(x%60)}`}
+function nextText(){const t=new Date();for(let i=1;i<8;i++){const d=addDays(t,i),w=sched(d);if(w)return `הבא: ${w.name}, יום ${DAYS[d.getDay()]}.`}return ''}
+function weekStrip(){
+  const t=new Date(),s=addDays(t,-t.getDay());
+  return `<div class="card"><h3>השבוע</h3><div class="week">${[0,1,2,3,4,5,6].map(i=>{const d=addDays(s,i),k=key(d),w=sched(d);
+   let st='';if(w){if(rested(k))st='<span class="s" aria-label="מנוחת SOS">☾</span>';else if(covered(k))st='<span class="s done" aria-label="בוצע">✓</span>';else if(k<key(t)&&k>=planStart())st='<span class="s miss" aria-label="פוספס">✕</span>';else st='<span class="s">•</span>'}
+   return `<div class="day ${k===key(t)?'on':''}"><b>${DSH[i]}</b>${w?esc(w.id):'מנוחה'}<br>${st}</div>`}).join('')}</div></div>`;
+}
+
+function vPlan(){
+  const p=S.plan;if(!p)return vToday();
+  return `<section class="view"><h2>התכנית</h2>
+  <div class="cols"><div class="stack">
+  ${p.summary?`<p class="note">${esc(p.summary)}</p>`:''}
+  ${weekStrip()}
+   <div class="card"><h3>ימים ושעה</h3><p class="sub">${esc([(S.profile?.days||[]).map(d=>DAYS[d]).join(', '),S.profile?.time].filter(Boolean).join(' · '))}</p><button class="pri" data-a="times">שינוי ימים ושעה</button></div>
+  ${p.workouts.map(w=>`<div class="card"><h3>${esc(w.name)} <span class="lab">· ${esc(w.focus||'')} · ${esc(w.minutes)} דק׳</span></h3>
+   ${w.warmup?`<p class="lab">חימום: ${esc(w.warmup)}</p>`:''}
+   ${w.exercises.map(e=>`<div class="ex"><b>${esc(e.name)}</b><span class="w">${esc(e.sets)} × ${esc(e.reps)}</span><small>${esc([e.load,e.rest?'מנוחה '+e.rest+' שנ׳':'',e.cue].filter(Boolean).join(' · '))}</small></div>`).join('')}
+   ${w.cooldown?`<p class="lab">שחרור: ${esc(w.cooldown)}</p>`:''}</div>`).join('')}
+  </div><div class="stack">
+   <div class="card"><h3>יומן גוגל</h3><p class="sub">${S.settings.cal?.length?`${S.settings.cal.length} אירועי אימון חוזרים ביומן, עם התראה שעה ו־10 דקות לפני.`:'האימונים עוד לא ביומן.'}</p>
+   ${APP?'<p class="hint">היומן מתעדכן דרך Claude. אחרי שינוי ימים או שעה, צריך לבקש ממנו לעדכן.</p>':`<button class="pri" data-a="cal" ${mcp?'':'disabled'}>${S.settings.cal?.length?'סנכרון מחדש':'הכניסי ליומן'}</button>${mcp?'':'<p class="hint">היומן לא מחובר כאן, אז האימונים לא ייכנסו אליו.</p>'}`}</div>
+   <div class="card"><h3>עדכון שבועי</h3><p class="sub">המאמן מנתח את 14 הימים האחרונים ומעלה או מוריד עומסים.</p>
+   ${APP?'<p class="hint">כל יום ראשון ב-08:00, והסיכום מגיע במייל.</p>':`<button class="sec" data-a="review" ${sample?'':'disabled'}>עדכני עכשיו</button>`}</div>
+   ${(p.history||[]).slice(-3).reverse().map(h=>`<div class="card"><span class="lab">${esc(h.date)}</span><ul>${(h.changes||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('')}
+   ${p.cautions?.length?`<div class="card"><h3>שימי לב</h3><ul>${p.cautions.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`:''}
+   <button class="ghost" data-a="rebuild">לבנות תכנית מחדש</button>
+  </div></div></section>`;
+}
+
+function vFood(){
+  const p=S.plan;if(!p)return vToday();
+  const tg=p.targets||targets(S.profile),n=p.nutrition||{},eat=eatenToday(),l=S.logs[todayKey()]||{meals:[]};
+  const pct=(a,b)=>Math.min(100,b?a/b*100:0);
+  return `<section class="view"><h2>תזונה</h2><div class="cols"><div class="stack">
+   <div class="grid2">
+    <div class="tile"><span class="lab">קלוריות</span><span class="num">${Math.round(eat.kcal)}<small style="font-size:.45em">/${tg.kcal}</small></span><span class="bar"><i style="width:${pct(eat.kcal,tg.kcal)}%"></i></span></div>
+    <div class="tile"><span class="lab">חלבון (ג׳)</span><span class="num">${Math.round(eat.protein)}<small style="font-size:.45em">/${tg.protein}</small></span><span class="bar"><i style="width:${pct(eat.protein,tg.protein)}%"></i></span></div>
+   </div>
+   <div class="card"><h3>מה אכלת היום</h3>
+    ${(l.meals||[]).length?l.meals.map((m,i)=>`<div class="meal"><span>${esc(m.text)}<br><span class="lab">${esc(Math.round(m.kcal||0))} קק״ל · ${esc(Math.round(m.protein||0))} ג׳ חלבון${m.est?' · הערכה':''}${m.pending?' · המאמן ישלים הערב':''}</span></span><button class="ghost" data-a="delmeal" data-i="${i}" aria-label="מחיקת ארוחה">✕</button></div>`).join(''):`<p class="sub">עוד לא רשמת ארוחה היום. ארוחה מהתפריט נכנסת בלחיצה אחת.</p>`}
+    <form id="mealForm" class="stack" style="margin-top:12px"><div><label for="mealText">ארוחה אחרת</label><input id="mealText" placeholder="למשל: 2 ביצים, פרוסת לחם מלא, סלט" autocomplete="off"></div>
+    <div class="row"><button class="pri" type="submit">רשמי</button><span class="hint">${APP?'בלי מספרים, המאמן יעריך קלוריות וחלבון הערב':sample?'Claude יעריך קלוריות וחלבון':'בלי Claude: אפשר לכתוב "300 קק״ל 25 חלבון"'}</span></div></form>
+   </div>
+  </div><div class="stack">
+   <div class="card"><h3>התפריט שלך</h3>
+   ${(n.menu||[]).map((m,i)=>`<div class="ex"><b>${esc(m.meal)}${m.time?' · '+esc(m.time):''}</b><button class="sec" data-a="ate" data-i="${i}">אכלתי</button><small>${esc(m.items)} · ${esc(m.kcal||'')} קק״ל · ${esc(m.protein||'')} ג׳ חלבון</small></div>`).join('')||'<p class="sub">אין תפריט עדיין.</p>'}
+   </div>
+   ${n.principles?.length?`<div class="card"><h3>עקרונות</h3><ul>${n.principles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+   ${n.swaps?.length?`<details class="card"><summary>החלפות</summary><ul>${n.swaps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
+   <p class="hint">היעדים מחושבים לפי נוסחת Mifflin-St Jeor ועקרונות כלליים. הם לא מחליפים דיאטנית.</p>
+  </div></div></section>`;
+}
+
+function vProgress(){
+  const p=S.profile;if(!S.plan)return vToday();
+  const ws=weights(),cur=ws.slice(-1)[0]?.v??num(p?.weight),tgt=num(p?.targetWeight),gd=p?.goalDate?fromKey(p.goalDate):null;
+  const days=gd?Math.ceil((gd-new Date())/864e5):null;
+  const st=weekStats(8);
+  const lifts={};Object.keys(S.logs).sort().forEach(k=>(S.logs[k].workouts||[]).filter(w=>!w.alt).forEach(w=>Object.entries(w.sets||{}).forEach(([n,s])=>{const m=Math.max(...s.map(x=>x.kg||0));if(m>0){lifts[n]=lifts[n]||{first:m,last:m};lifts[n].last=m}})));
+  return `<section class="view"><h2>התקדמות</h2><div class="cols"><div class="stack">
+   <div class="tile shout" style="min-height:0"><span class="lab">היעד</span><span class="num">${esc(p?.goalText||p?.goal||'')}</span>
+   <span>${tgt?`משקל יעד ${tgt} ק״ג · עכשיו ${cur??'—'} · נשארו ${cur&&tgt?Math.abs(cur-tgt).toFixed(1):'—'} ק״ג`:''}${days!=null?` · ${days>0?days+' ימים לתאריך היעד':'תאריך היעד עבר'}`:''}</span></div>
+   <div class="card"><h3>משקל</h3>${ws.length>1?'<svg class="chart" id="wchart" role="img" aria-label="גרף משקל"></svg>':'<p class="sub">צריך לפחות שתי שקילות בשביל גרף. שקילה בבוקר, אחרי שירותים, לפני אוכל.</p>'}</div>
+  </div><div class="stack">
+   <div class="card"><h3>אחוז ביצוע לפי שבוע</h3>${st.map(w=>`<div class="wbar"><span>${w.label}</span><span class="bar"><i style="width:${w.plan?w.done/w.plan*100:0}%"></i></span><span>${w.done}/${w.plan}</span></div>`).join('')}</div>
+   <div class="card"><h3>כוח</h3>${Object.keys(lifts).length?Object.entries(lifts).map(([n,v])=>`<div class="ex"><b>${esc(n)}</b><span class="w">${v.first} → ${v.last} ק״ג</span></div>`).join(''):'<p class="sub">אחרי האימון הראשון יופיעו כאן המשקלים שלך.</p>'}</div>
+  </div></div></section>`;
+}
+function drawChart(){
+  const svg=$('wchart');if(!svg)return;const ws=weights();const W=svg.clientWidth||320,H=180,P=28;
+  const vs=ws.map(x=>x.v),mn=Math.min(...vs)-0.5,mx=Math.max(...vs)+0.5;
+  const x=i=>W-P-(i/(ws.length-1))*(W-2*P),y=v=>H-P-(v-mn)/(mx-mn)*(H-2*P);
+  const d=ws.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>`+
+   ws.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="var(--accent)"/>`).join('')+
+   `<text x="${x(0)}" y="${H-6}" font-size="12" fill="var(--mute)" text-anchor="middle">${esc(ws[0].k.slice(5))}</text><text x="${x(ws.length-1)}" y="${H-6}" font-size="12" fill="var(--mute)" text-anchor="middle">${esc(ws.at(-1).k.slice(5))}</text>`+
+   `<text x="${x(ws.length-1)}" y="${y(ws.at(-1).v)-10}" font-size="14" font-weight="800" fill="var(--ink)" text-anchor="middle">${esc(ws.at(-1).v)}</text>`;
+}
+const ro=new ResizeObserver(drawChart);
+
+function vSettings(){
+  const s=S.settings,p=S.profile||{};
+  const lv=[['normal','רגילה','דחייה ודילוג חופשיים. אימון שדילגת עליו נמחק.'],['hard','קשוחה','דחייה אחת ביום, עד 30 דקות. דילוג רק עם סיבה, והאימון עובר הלאה.'],['brutal','בלי רחמים','כמו קשוחה, ובנוסף אימון שמגיע באיחור מקבל 10 דקות קנס.']];
+  return `<section class="view"><h2>הגדרות</h2><div class="cols"><div class="stack">
+   <div class="card"><h3>רמת קשיחות</h3>${lv.map(([v,t,d])=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-bottom:12px"><input type="radio" name="strict" value="${v}" ${s.strict===v?'checked':''} style="width:22px;min-height:22px;margin-top:3px" data-a="strict"><span><b>${t}</b><br><span class="lab">${d}</span></span></label>`).join('')}</div>
+   <div class="card"><h3>קריינות באימון</h3><label style="display:flex;gap:10px;font-weight:400"><input type="checkbox" id="ttsOn" ${s.tts?'checked':''} style="width:22px;min-height:22px" data-a="tts"> להקריא תרגילים וסוף מנוחה${tts?'':' (לא זמין כאן)'}</label></div>
+  </div><div class="stack">
+   <div class="card"><h3>הפרופיל והזמנים</h3><p class="sub">${esc([p.days?.map(d=>DSH[d]).join(' '),p.time,p.minutes?p.minutes+' דק׳':''].filter(Boolean).join(' · '))}</p><div class="row"><button class="pri" data-a="times">שינוי ימים ושעה</button><button class="sec" data-a="onb">עריכת השאלון ובניית תכנית</button></div></div>
+   <div class="card"><h3>גיבוי</h3><button class="sec" data-a="copy">העתיקי את כל הנתונים</button></div>
+   ${APP?'<div class="card"><h3>חשבון</h3><button class="sec" data-a="logout">התנתקות מהמכשיר הזה</button></div>':''}
+   <div class="card"><h3>איפוס</h3><p class="sub">מוחק פרופיל, תכנית ויומן. אי אפשר לשחזר.</p><button class="ghost danger" data-a="reset">איפוס מלא</button></div>
+  </div></div></section>`;
+}
+
+/* ---------- dialogs ---------- */
+function dialog(html){const d=$('dialog');d.innerHTML=`<div class="card stack">${html}</div>`;d.hidden=false;setTimeout(()=>d.querySelector('input,textarea,button')?.focus(),30)}
+function closeDialog(){$('dialog').hidden=true;$('dialog').innerHTML=''}
+const REASONS=['הילד חולה','לא ישנתי','כאב או פציעה','אירוע משפחתי','אחר'];
+function skipDialog(k){
+  const strict=S.settings.strict!=='normal';
+  dialog(`<h3>לדלג על האימון?</h3>
+  <p class="sub">${strict?'במצב קשוח האימון לא נמחק. הוא עובר ליום הבא. צריך סיבה.':'במצב רגיל האימון נמחק מהשבוע.'}</p>
+  <div class="chips" id="reasons">${REASONS.map(r=>`<button class="chip" type="button" aria-pressed="false" data-r="${r}">${r}</button>`).join('')}</div>
+  <div><label for="skipText">במילים שלך${strict?' (חובה)':''}</label><textarea id="skipText" placeholder="מה קרה?"></textarea><div class="err" id="skipErr" hidden>כדי לדלג צריך לכתוב סיבה.</div></div>
+  <p class="note" id="painNote" hidden>אם יש כאב: לא דוחפים דרכו. אם הוא חד, חוזר או לא עובר, כדאי לבדוק עם רופא או פיזיותרפיסטית.</p>
+  <div class="row"><button class="pri" data-a="doskip" data-k="${k}">דלגי</button><button class="sec" data-a="close">חזרה לאימון</button></div>`);
+}
+function weightDialog(){
+  const l=S.logs[todayKey()];
+  dialog(`<h3>משקל בוקר</h3><form id="wForm" class="stack"><div><label for="wIn">ק״ג</label><input id="wIn" inputmode="decimal" value="${esc(l?.weight||'')}" placeholder="62.4"><div class="err" id="wErr" hidden>צריך מספר, למשל 62.4</div></div><div class="row"><button class="pri" type="submit">שמירה</button><button class="sec" type="button" data-a="close">ביטול</button></div></form>`);
+}
+
+/* ---------- onboarding ---------- */
+let ob={step:0};
+const OB_STEPS=['גוף','מטרה','בריאות','זמנים','אוכל'];
+function resumeStep(p){return S.plan?0:'cook' in p||'time' in p?4:'conditions' in p?3:'goal' in p?2:'age' in p?1:0}
+function openOnboarding(){const p=S.profile||{};ob={step:resumeStep(p)};ob.days=p.days||[];ob.equip=p.equip||[];drawOnb()}
+function obField(id,label,attrs='',hint=''){const v=S.profile?.[id]??'';return `<div class="field"><label for="${id}">${label}</label><input id="${id}" value="${esc(v)}" ${attrs}>${hint?`<div class="hint">${hint}</div>`:''}<div class="err" id="${id}Err" hidden></div></div>`}
+function obSelect(id,label,opts,def){const v=S.profile?.[id]??def??opts[0];return `<div class="field"><label for="${id}">${label}</label><select id="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></div>`}
+function timePick(v){const[h,m]=(v||':').split(':');const mins=['00','15','30','45'];if(m&&!mins.includes(m))mins.push(m);
+  const opt=(a,x,l)=>`<option value="">${l}</option>`+a.map(o=>`<option ${o===x?'selected':''}>${o}</option>`).join('');
+  return `<div class="field"><label id="timeL">שעה קבועה</label><div class="row" role="group" aria-labelledby="timeL" dir="ltr" style="justify-content:flex-end;flex-wrap:nowrap"><select id="timeH" aria-label="שעה">${opt([...Array(24)].map((_,i)=>pad(i)),h,'שעה')}</select><b>:</b><select id="timeM" aria-label="דקות">${opt(mins.sort(),m,'דקות')}</select></div><div class="hint">לפי שעון 24 שעות. בשעה הזאת תתוזמן ההתראה ביומן.</div><div class="err" id="timeErr" hidden>צריך לבחור שעה ודקות.</div></div>`}
+function readTime(){const h=$('timeH')?.value,m=$('timeM')?.value;return h&&m?`${h}:${m}`:''}
+function dayChips(){return `<div class="field"><label id="daysL">ימי אימון</label><div class="chips" role="group" aria-labelledby="daysL">${DAYS.map((d,i)=>`<button class="chip" type="button" data-day="${i}" aria-pressed="${ob.days.includes(i)}">${d}</button>`).join('')}</div><div class="err" id="daysErr" hidden>צריך לבחור לפחות יום אחד.</div></div>`}
+function timesDialog(){ob.days=[...(S.profile?.days||[])];dialog(`<h3>ימים ושעה</h3><p class="sub">התרגילים והתפריט לא משתנים.</p><form id="timesForm">${dayChips()}${timePick(S.profile?.time)}<div class="row"><button class="pri" type="submit">שמירה</button><button class="sec" type="button" data-a="close">ביטול</button></div></form>`)}
+function obArea(id,label,ph){return `<div class="field"><label for="${id}">${label}</label><textarea id="${id}" placeholder="${ph}">${esc(S.profile?.[id]||'')}</textarea></div>`}
+function drawOnb(){
+  const o=$('overlay'),s=ob.step;o.hidden=false;
+  const body=[
+   ()=>`<h2 class="big" style="font-size:64px">הגוף שלך</h2><p class="sub">נבנה לך תכנית. 5 שאלות, 3 דקות. אפשר לצאת באמצע ולחזור.</p>
+     ${obField('age','גיל','inputmode="numeric"')}${obField('height','גובה (ס״מ)','inputmode="numeric"')}${obField('weight','משקל (ק״ג)','inputmode="decimal"')}
+     ${obField('waist','היקף מותניים (ס״מ)','inputmode="decimal"','לא חובה. עוזר לראות התקדמות גם כשהמשקל לא זז.')}`,
+   ()=>`<h2 class="big" style="font-size:64px">המטרה</h2>${obSelect('goal','מטרה ראשית',['ירידה במשקל','חיטוב וחיזוק','עלייה במסת שריר','כושר כללי ואנרגיה','חזרה לכושר אחרי לידה'])}
+     ${obField('goalText','היעד במילים שלך','placeholder="למשל: 10 שכיבות סמיכה מלאות"')}${obField('targetWeight','משקל יעד (ק״ג)','inputmode="decimal"','לא חובה.')}
+     ${obField('goalDate','עד מתי','type="date"')}${obSelect('level','רמת כושר היום',['מתחילה / חוזרת אחרי הפסקה','מתאמנת לפעמים','מתאמנת באופן קבוע'])}`,
+   ()=>`<h2 class="big" style="font-size:64px">בריאות</h2><p class="sub">נשאר רק אצלך ואצל המאמן. משפיע על בחירת התרגילים והתזונה.</p>
+     ${obArea('conditions','מצבים רפואיים ותרופות','למשל: בלוטת התריס, לחץ דם, תרופות קבועות')}${obArea('injuries','כאבים ופציעות','למשל: כאב גב תחתון, ברך')}
+     ${obField('sinceBirth','כמה זמן עבר מהלידה האחרונה','placeholder="למשל: 17 חודשים"')}${obSelect('bf','מניקה?',['לא','כן'])}
+     ${obSelect('pelvic','דליפת שתן, כובד באגן או הפרדת שרירי בטן?',['לא','כן','לא בטוחה'])}`,
+   ()=>`<h2 class="big" style="font-size:64px">זמנים</h2>
+     ${dayChips()}
+     ${timePick(S.profile?.time)}${obSelect('minutes','כמה זמן יש לך לאימון',['20','30','40','50','60'],'40')}
+     <div class="field"><label id="eqL">ציוד בבית</label><div class="chips" role="group" aria-labelledby="eqL">${['משקולות יד','קטלבל','TRX','גומיות','מזרן','ספסל / כיסא יציב','כדור פיזיו','מדרגה / סטפ','מוט מתח','חבל קפיצה','הליכון','אופניים'].map(e=>`<button class="chip" type="button" data-eq="${e}" aria-pressed="${ob.equip.includes(e)}">${e}</button>`).join('')}</div></div>
+     <p class="hint" style="margin-top:-8px;margin-bottom:16px">קטלבל: משקולת כדור עם ידית למעלה. TRX: רצועות אימון שנתלות על דלת או תקרה.</p>
+     ${obField('equipOther','ציוד נוסף שלא ברשימה','placeholder="למשל: גלגל בטן, משקולות קרסול"','לא חובה.')}
+     ${obField('weights','אילו משקלים יש לך','placeholder="למשל: זוג 4 ק״ג וזוג 8 ק״ג"')}`,
+   ()=>`<h2 class="big" style="font-size:64px">אוכל</h2>${obArea('allergies','רגישויות ומה את לא אוכלת','למשל: בלי חלב, צמחונית')}
+     ${obArea('likes','מה את אוהבת ומה זמין בבית','למשל: ביצים, טונה, יוגורט, אורז')}${obSelect('meals','כמה ארוחות ביום',['3','3 + 2 נשנושים','4','5'])}
+     ${obSelect('cook','כמה זמן לבישול',['מינימום, 10 דקות','רגיל, עד 30 דקות','אוהבת לבשל'])}`
+  ][s];
+  o.innerHTML=`<div class="wrap" style="max-width:560px"><div class="row" style="justify-content:space-between"><span class="lab">שלב ${s+1} מתוך 5 · ${OB_STEPS[s]}</span>${S.plan?'<button class="ghost" data-a="obclose">סגירה</button>':''}</div>
+   <div class="steps">${OB_STEPS.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>
+   <form id="obForm">${body()}<div class="row">${s?'<button class="sec" type="button" data-a="obback">חזרה</button>':''}<button class="pri" type="submit">${s<4?'המשך':'בני לי תכנית'}</button></div></form></div>`;
+  o.querySelector('input,select,textarea')?.focus();
+}
+function readOb(){
+  const p={...(S.profile||{})};
+  $('overlay').querySelectorAll('input,select,textarea').forEach(e=>{if(e.id&&e.type!=='radio'&&e.id!=='timeH'&&e.id!=='timeM')p[e.id]=e.value.trim()});
+  if($('timeH'))p.time=readTime();
+  p.days=[...ob.days].sort();p.equip=[...ob.equip];
+  return p;
+}
+function validOb(p){
+  const bad=(id,msg)=>{const e=$(id+'Err');if(e){e.textContent=msg;e.hidden=false}$(id)?.setAttribute('aria-invalid','true');return false};
+  let ok=true;
+  if(ob.step===0){
+    if(!(num(p.age)>=14&&num(p.age)<=90))ok=bad('age','צריך גיל במספרים, למשל 34');
+    if(!(num(p.height)>=120&&num(p.height)<=220))ok=bad('height','צריך גובה בס״מ, למשל 165')&&ok;
+    if(!(num(p.weight)>=30&&num(p.weight)<=250))ok=bad('weight','צריך מספר, למשל 62.4')&&ok;
+  }
+  if(ob.step===3&&!p.days.length){$('daysErr').hidden=false;ok=false}
+  if(ob.step===3&&!p.time){$('timeErr').hidden=false;ok=false}
+  return ok;
+}
+
+async function buildPlan(p){
+  if(APP&&S.plan){
+    await put('coach/profile',p);await put('coach/request',{type:'rebuild',at:todayKey()});$('overlay').hidden=true;render();
+    return dialog('<h3>השינויים נשמרו</h3><p class="sub">התכנית הנוכחית ממשיכה. המאמן יבנה תכנית מעודכנת בסיכום של יום ראשון, לפי התשובות החדשות.</p><button class="pri" data-a="close">בסדר</button>');
+  }
+  const o=$('overlay');o.hidden=false;
+  const tg=targets(p);
+  o.innerHTML=`<div class="wrap" style="max-width:560px"><h2 class="big" style="font-size:72px">בונה לך תכנית</h2><p class="sub" id="bp">Claude כותב תכנית אימונים ותפריט לפי מה שענית. זה לוקח כחצי דקה עד דקה.</p><div class="sk"><i></i><i></i><i></i></div><p class="lab" id="bpn"></p></div>`;
+  let plan=null;
+  if(sample){
+    const n=Math.min(p.days.length,4);
+    const prompt=`את מאמנת כושר ותזונאית ספורט מקצועית ביותר. בני תכנית אישית לאישה שמתאמנת בבית. כתבי הכול בעברית, בגוף שני נקבה, קצר ומקצועי.
+נתונים (JSON): ${JSON.stringify(p)}
+יעדי תזונה שחושבו מראש (אל תשני): ${JSON.stringify(tg)}.
+דרישות:
+- ${n} אימונים שונים (מזהים A,B,C,D לפי הצורך), כל אחד באורך ${p.minutes} דקות, רק עם הציוד שיש לה (השדות equip ו-equipOther) ובמשקלים שיש לה.
+- התאמה לרמה, לפציעות ולרקע הרפואי. אם עבר זמן מהלידה או יש סימני רצפת אגן או הפרדת שרירי בטן: התחלה הדרגתית, נשימה ורצפת אגן בחימום, בלי קפיצות ובלי תרגילי לחץ בטני כבדים, והערה להתייעץ עם פיזיותרפיסטית רצפת אגן.
+- עומס מתקדם: לכל תרגיל טווח חזרות, ו-load עם המשקל ההתחלתי המוצע.
+- תפריט ליום טיפוסי שעומד ביעדים, מותאם לרגישויות ולהעדפות. אם יש רקע של בלוטת התריס או תרופות, הוסיפי ב-cautions הערה כללית לתזמון תרופות ולבדוק עם הרופא. בלי הבטחות רפואיות.
+החזירי JSON בלבד, בלי טקסט נוסף, במבנה:
+{"summary":"משפט-שניים על הגישה","progression":"איך מתקדמים מדי שבוע","workouts":[{"id":"A","name":"אימון A","focus":"...","minutes":${p.minutes},"warmup":"...","exercises":[{"name":"...","sets":3,"reps":"8-10","load":"8 ק״ג","rest":60,"cue":"דגש טכני קצר"}],"cooldown":"..."}],"nutrition":{"principles":["..."],"menu":[{"meal":"בוקר","time":"08:00","items":"...","kcal":400,"protein":30}],"swaps":["..."]},"cautions":["..."]}`;
+    try{
+      let got=0;
+      const r=await sample(prompt,{modelTier:'complex',onText:({text})=>{got=text.length;const e=$('bpn');if(e)e.textContent=`נכתבו ${got} תווים…`}});
+      plan=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1));
+    }catch(e){
+      const msg=e?.code==='rate_limited'?'Claude עמוס כרגע.':e?.code==='not_granted'?'לא אישרת ל-Claude לעבוד מהדף.':'Claude לא החזיר תכנית תקינה.';
+      $('bp').textContent=msg+' בונה תכנית בסיס מובנית במקום. אפשר לבנות מחדש אחר כך מעמוד התכנית.';
+      await new Promise(r=>setTimeout(r,1600));
+    }
+  }
+  if(!plan||!Array.isArray(plan.workouts)||!plan.workouts.length)plan=basePlan(p,tg);
+  plan.workouts.forEach((w,i)=>{w.id=w.id||'ABCD'[i];w.exercises=(w.exercises||[]).filter(e=>e&&e.name)});
+  plan.schedule={};p.days.forEach((d,i)=>plan.schedule[d]=plan.workouts[i%plan.workouts.length].id);
+  plan.targets=tg;{const n=new Date();plan.start=S.plan?.start||(p.time&&`${pad(n.getHours())}:${pad(n.getMinutes())}`>p.time?key(addDays(n,1)):todayKey())}plan.created=todayKey();plan.history=S.plan?.history||[];
+  await put('coach/profile',p);await put('coach/plan',plan);
+  o.hidden=true;o.innerHTML='';location.hash='#plan';render();
+  toast('התכנית מוכנה');
+  if(mcp&&!S.settings.cal?.length)setTimeout(()=>dialog(`<h3>להכניס את האימונים ליומן גוגל?</h3><p class="sub">${p.days.length} אירועים חוזרים כל שבוע ב-${esc(p.time)}, עם התראה שעה ו־10 דקות לפני.</p><div class="row"><button class="pri" data-a="cal">כן, ליומן</button><button class="sec" data-a="close">אחר כך</button></div>`),400);
+}
+function basePlan(p,tg){
+  const kg=p.weights||'משקל בינוני';
+  const W=[
+   {id:'A',name:'אימון A',focus:'גוף מלא, דגש רגליים',exercises:[['סקוואט גביע',3,'10-12'],['דחיקת כתפיים בעמידה',3,'8-10'],['דדליפט רומני',3,'10-12'],['חתירה בכפיפה',3,'10-12'],['דד באג',3,'8 לכל צד']]},
+   {id:'B',name:'אימון B',focus:'גוף מלא, דגש גב וישבן',exercises:[['לאנג׳ לאחור',3,'8 לכל רגל'],['שכיבות סמיכה על ספסל',3,'6-10'],['גשר ישבן',3,'12-15'],['חתירה ביד אחת',3,'10 לכל יד'],['פלאנק צידי',3,'20 שנ׳ לכל צד']]},
+   {id:'C',name:'אימון C',focus:'גוף מלא, כוח וסבולת',exercises:[['סקוואט ספליט',3,'8 לכל רגל'],['לחיצת חזה על הרצפה',3,'10-12'],['הרחקת ירך עם גומייה',3,'15'],['פולאובר',3,'10-12'],['מעגל סיום: 30 שנ׳ עבודה, 30 מנוחה',4,'דקה']]}
+  ];
+  return{summary:'תכנית בסיס של גוף מלא, 3 סוגי אימונים מתחלפים. Claude לא היה זמין, אז זו תכנית מובנית. בני מחדש כשיתאפשר.',progression:'כשכל הסטים מגיעים לקצה העליון של טווח החזרות, מעלים משקל או חזרות.',
+   workouts:W.map(w=>({...w,minutes:num(p.minutes)||40,warmup:'5 דקות: נשימה סרעפתית עם כיווץ רצפת אגן, סיבובי ירכיים, 10 סקוואט בלי משקל',cooldown:'5 דקות מתיחות',exercises:w.exercises.map(([name,sets,reps])=>({name,sets,reps,load:kg,rest:60}))})),
+   nutrition:{principles:[`בערך ${tg.kcal} קק״ל ו-${tg.protein} ג׳ חלבון ביום`,'מקור חלבון בכל ארוחה','חצי צלחת ירקות',`${tg.water} כוסות מים`],menu:[]},cautions:['זו תכנית כללית. אם יש כאב, מקילים ובודקים עם איש מקצוע.']};
+}
+
+/* ---------- SOS ---------- */
+const ALTS={"walk": {"name": "הליכה קלה", "minutes": 20, "exercises": [{"name": "הליכה קלה", "sets": 1, "reps": "10-20 דקות", "load": "", "rest": 0, "cue": "קצב שאפשר לדבר בו בנוחות. אפשר עם העגלה.", "timed": true}]}, "mob": {"name": "נשימה ומתיחות", "minutes": 12, "exercises": [{"name": "נשימת 360 בשכיבה", "sets": 1, "reps": "10 נשימות", "load": "", "rest": 0, "cue": "שאיפה לצלעות ולגב, נשיפה ארוכה ורכה. בלי לכווץ בכוח.", "timed": true}, {"name": "הטיות אגן בשכיבה", "sets": 1, "reps": "10 חזרות", "load": "", "rest": 0, "cue": "ברכיים כפופות, תנועה קטנה ורכה.", "timed": true}, {"name": "חתול-פרה", "sets": 1, "reps": "8 חזרות", "load": "", "rest": 0, "cue": "לאט, רק בטווח נעים.", "timed": true}, {"name": "תנוחת ילד", "sets": 1, "reps": "45 שניות", "load": "", "rest": 0, "cue": "ברכיים פתוחות, נשימה לתוך הגב.", "timed": true}, {"name": "פתיחת חזה בשכיבה על הצד", "sets": 1, "reps": "6 לכל צד", "load": "", "rest": 0, "cue": "היד נפתחת לאט, המבט אחריה.", "timed": true}]}, "גב תחתון": {"name": "הקלה לגב תחתון", "minutes": 12, "exercises": [{"name": "נשימה עם רגליים על כיסא", "sets": 1, "reps": "2 דקות", "load": "", "rest": 0, "cue": "שכיבה על הגב, שוקיים על הכיסא, הגב נרגע לרצפה.", "timed": true}, {"name": "הטיות אגן בשכיבה", "sets": 1, "reps": "10 חזרות", "load": "", "rest": 0, "cue": "ברכיים כפופות, תנועה קטנה ורכה.", "timed": true}, {"name": "ברך לחזה, רגל אחת בכל פעם", "sets": 1, "reps": "30 שניות לכל צד", "load": "", "rest": 0, "cue": "משיכה עדינה, בלי קפיץ.", "timed": true}, {"name": "הליכה קלה", "sets": 1, "reps": "5-10 דקות", "load": "", "rest": 0, "cue": "בבית זה מספיק. עוצרים אם הכאב מתגבר.", "timed": true}]}, "גב עליון ושכמות": {"name": "הקלה לגב עליון", "minutes": 12, "exercises": [{"name": "נשימת 360 בשכיבה", "sets": 1, "reps": "10 נשימות", "load": "", "rest": 0, "cue": "שאיפה לצלעות ולגב, נשיפה ארוכה ורכה. בלי לכווץ בכוח.", "timed": true}, {"name": "פתיחת חזה בשכיבה על הצד", "sets": 1, "reps": "6 לכל צד", "load": "", "rest": 0, "cue": "היד נפתחת לאט, המבט אחריה.", "timed": true}, {"name": "קירוב שכמות בישיבה", "sets": 1, "reps": "10 חזרות", "load": "", "rest": 0, "cue": "שכמות אחורה ולמטה, בלי מאמץ בצוואר.", "timed": true}, {"name": "החלקת ידיים על הקיר", "sets": 1, "reps": "8 חזרות", "load": "", "rest": 0, "cue": "רק עד הגובה שנעים.", "timed": true}, {"name": "הליכה קלה", "sets": 1, "reps": "5-10 דקות", "load": "", "rest": 0, "cue": "כתפיים רפויות, ידיים זזות.", "timed": true}]}, "קרסול": {"name": "בלי עומס על הקרסול", "minutes": 10, "exercises": [{"name": "נשימת 360 בשכיבה", "sets": 1, "reps": "10 נשימות", "load": "", "rest": 0, "cue": "שאיפה לצלעות ולגב, נשיפה ארוכה ורכה. בלי לכווץ בכוח.", "timed": true}, {"name": "סיבובי קרסול בישיבה", "sets": 1, "reps": "8 לכל כיוון", "load": "", "rest": 0, "cue": "רק בטווח שלא כואב.", "timed": true}, {"name": "גשר ישבן בלי משקל", "sets": 1, "reps": "10 חזרות", "load": "", "rest": 0, "cue": "נשיפה בעלייה. אם הקרסול מתלונן, מוותרים.", "timed": true}, {"name": "פתיחת חזה בשכיבה על הצד", "sets": 1, "reps": "6 לכל צד", "load": "", "rest": 0, "cue": "היד נפתחת לאט, המבט אחריה.", "timed": true}]}, "אגן, כובד או דליפה": {"name": "הרפיית אגן", "minutes": 8, "exercises": [{"name": "נשימה עם הרפיית רצפת אגן", "sets": 1, "reps": "10 נשימות", "load": "", "rest": 0, "cue": "בשאיפה משחררים. בלי כיווצים היום.", "timed": true}, {"name": "מנוחה עם אגן מורם", "sets": 1, "reps": "5 דקות", "load": "", "rest": 0, "cue": "שכיבה על הגב, כרית מתחת לאגן, רגליים על כיסא.", "timed": true}]}, "מקום אחר": {"name": "תנועה עדינה", "minutes": 10, "exercises": [{"name": "נשימת 360 בשכיבה", "sets": 1, "reps": "10 נשימות", "load": "", "rest": 0, "cue": "שאיפה לצלעות ולגב, נשיפה ארוכה ורכה. בלי לכווץ בכוח.", "timed": true}, {"name": "חתול-פרה", "sets": 1, "reps": "8 חזרות", "load": "", "rest": 0, "cue": "לאט, רק בטווח נעים.", "timed": true}, {"name": "תנוחת ילד", "sets": 1, "reps": "45 שניות", "load": "", "rest": 0, "cue": "ברכיים פתוחות, נשימה לתוך הגב.", "timed": true}, {"name": "הליכה קלה", "sets": 1, "reps": "5-10 דקות", "load": "", "rest": 0, "cue": "מדלגים על כל תנועה שמכאיבה.", "timed": true}]}};
+const SOS={"עייפות": {"text": "זזים, אבל פחות. גם החלופה הקצרה נחשבת כאימון שבוצע.", "opts": ["light", "walk", "mob"], "warn": "אין כוח לשום דבר? אפשר לדלג, והאימון יחכה ליום הבא."}, "כאב": {"text": "לא עובדים דרך כאב. היום רק תנועה עדינה, ועוצרים אם הכאב מתגבר.", "opts": ["area", "rest"], "warn": "כאב חזק או פתאומי, הקרנה לרגל, נימול או חולשה: לא מתאמנים ופונים לרופאה. שינוי פתאומי בשליטה בשתן או בצואה, או נימול במפשעה: למיון. כאב בחזה או קוצר נשימה: מד״א 101."}, "מחלה": {"text": "עם חום, שיעול, בחילה או כאבי גוף: מנוחה מלאה. היום לא רודפים אחרי היעד הקלורי, העיקר לשתות ולאכול מה שנכנס.", "opts": ["rest", "walk"], "warn": "הליכה מתאימה רק לנזלת קלה בלי חום. חום גבוה, חום שנמשך יותר מ-3 ימים או החמרה: פונים לרופאה. אחרי מחלה חוזרים עם אימון קל."}, "מחזור": {"text": "אם מרגישים טוב, אפשר לעשות את האימון הרגיל. אם לא, בוחרים מה שנוח היום.", "opts": ["light", "mob", "walk", "rest"], "warn": "דימום שממלא פד בשעה, סחרחורת או כאב חריג: פונים לרופאה."}};
+const SOSL={"light": ["אימון קל", "האימון של היום, סט אחד מכל תרגיל, במשקל קל · 20 דק׳"], "walk": ["הליכה קלה", "10-20 דק׳"], "mob": ["נשימה ומתיחות", "12 דק׳, על המזרן"], "area": ["תרגול עדין לאזור", "לפי המקום שכואב"], "rest": ["מנוחה מלאה", "לא נספר כפספוס ולא שובר רצף"]};
+let sosC={};
+function altWorkout(alt,sos,w){
+  if(alt==='light')return{id:w.id,name:w.name+' קל',minutes:20,focus:'חלופת SOS',exercises:w.exercises.filter(e=>!/דק/.test(e.reps)).slice(0,5).map(e=>({...e,sets:1,load:'משקל קל מהרגיל, או בלי משקל'}))};
+  return{id:w.id,focus:'חלופת SOS',...(ALTS[alt==='area'?sos.area:alt]||ALTS.mob)};
+}
+function inProgress(k){return (S.logs[todayKey()]?.workouts||[]).find(x=>x.forDate===k&&x.status==='progress')}
+function sosCount(){const since=key(addDays(new Date(),-14));return Object.values(S.logs).filter(l=>l.date>=since&&(l.workouts||[]).some(w=>w.status!=='progress'&&['עייפות','כאב'].includes(w.sos?.state))).length}
+function sosDialog(){
+  const c=sosC,st=SOS[c.state],btn=(a,v,t,d)=>`<button class="sosopt" data-a="${a}" data-v="${esc(v)}"><b>${esc(t)}</b>${d?`<span class="lab">${esc(d)}</span>`:''}</button>`;
+  const back=`<button class="ghost" data-a="${c.state?'sosback':'close'}">${c.state?'חזרה':'סגירה'}</button>`;
+  if(!st)return dialog(`<h3>מה קורה היום?</h3><div class="grid2">${Object.keys(SOS).map(x=>btn('sosstate',x,x)).join('')}</div>${(!$('overlay').hidden&&ws?.alt)||inProgress(c.k)?.alt?'<button class="sec" data-a="sosreg">חזרה לאימון הרגיל</button>':''}${back}`);
+  if(c.state==='כאב'&&!c.area)return dialog(`<h3>איפה כואב?</h3><div class="stack" style="gap:8px">${Object.keys(ALTS).slice(2).map(x=>btn('sosarea',x,x)).join('')}</div><p class="oops">${esc(st.warn)}</p>${back}`);
+  const pelvic=/^אגן/.test(c.area||'');
+  dialog(`<h3>${esc(c.area?'כאב: '+c.area:c.state)}</h3><p>${esc(st.text)}</p>
+  ${pelvic?'<p class="note">לרשום מתי זה קרה ולספר לפיזיותרפיסטית לפני האימון הבא.</p>':''}
+  ${sosCount()>=2&&['עייפות','כאב'].includes(c.state)?'<p class="note">זו לפחות הפעם השלישית בשבועיים. כנראה התכנית עמוסה מדי כרגע, והעדכון השבועי יקל אותה. אם זה אותו כאב, כדאי להיבדק.</p>':''}
+  <div class="stack" style="gap:8px">${st.opts.map(o=>btn('sosgo',o,...SOSL[o])).join('')}</div>
+  <p class="${c.state==='עייפות'?'hint':'oops'}">${esc(st.warn)}</p>${back}`);
+}
+function sosOffDay(sos){
+  const tk=todayKey(),l=log(tk);l.sosOff=true;
+  const w=sched(new Date());
+  if(w&&!covered(tk)){const pr=inProgress(tk);l.workouts=l.workouts.filter(x=>x!==pr);l.workouts.push({id:w.id,name:w.name,forDate:tk,status:'rest',sos,...(pr?.sets?{sets:pr.sets}:{})})}
+}
+
+/* ---------- active workout ---------- */
+let ws=null,restT=null;
+function startWorkout(k,alt,sos){
+  const base=(current()&&current().k===k?current().w:null)||sched(fromKey(k));if(!base)return;
+  const prev=inProgress(k),fresh=alt&&(prev?.alt!==alt||prev?.sos?.area!==sos?.area);
+  if(!alt&&prev?.alt){alt=prev.alt;sos=prev.sos}
+  const w=alt?altWorkout(alt,sos||{},base):base;
+  const exs=[...w.exercises];
+  if(!alt&&S.settings.strict==='brutal'&&k!==todayKey())exs.push({name:'קנס: מעגל 10 דקות',sets:1,reps:S.profile?.pelvic==='לא'?'10 דק׳: 10 סקוואט, 8 שכיבות סמיכה, 20 קפיצות, חוזר':'10 דק׳: 10 סקוואט לכיסא, 8 שכיבות סמיכה על קיר, 20 צעדים במקום, חוזר',rest:0});
+  ws={k,alt,sos,w:{...w,exercises:exs},ex:fresh?0:prev?.ex||0,set:fresh?0:prev?.set||0,sets:prev?.sets||{},started:prev?.started||Date.now()};
+  $('overlay').hidden=false;drawWorkout();if(!exs[ws.ex])return;
+  say(`${w.name}. מתחילים ב${exs[ws.ex].name}. ${exs[ws.ex].sets} סטים של ${exs[ws.ex].reps}.`);
+}
+function say(t){if(tts&&S.settings.tts)tts.speak(t,{language:'he'}).catch(()=>{})}
+function drawWorkout(){
+  const o=$('overlay'),e=ws.w.exercises[ws.ex],tot=ws.w.exercises.length;
+  if(!e)return finishScreen();
+  const last=lastLoad(e.name),done=ws.sets[e.name]||[];
+  o.innerHTML=`<div class="wrap" style="max-width:600px"><div class="row" style="justify-content:space-between"><span class="lab">תרגיל ${ws.ex+1} מתוך ${tot}</span><span class="row"><button class="ghost" data-a="wexit">יציאה (נשמר)</button><button class="sos" data-a="sos" data-k="${ws.k}">SOS</button></span></div>
+   <div class="steps">${ws.w.exercises.map((_,i)=>`<i class="${i<=ws.ex?'on':''}"></i>`).join('')}</div>
+   <h2 class="big" style="font-size:clamp(56px,14vw,96px)">${esc(e.name)}</h2>
+   <p class="num" style="font-size:44px">סט ${ws.set+1}/${esc(e.sets)} · ${esc(e.reps)}</p>
+   ${e.cue?`<p class="note">${esc(e.cue)}</p>`:''}
+   <div id="restBox"></div>
+   <form id="setForm" class="stack" style="margin-top:12px">
+    <div class="grid2" ${e.timed?'hidden style="display:none"':''}><div><label for="setKg">משקל (ק״ג)</label><input id="setKg" inputmode="decimal" value="${esc(e.timed?'':done.at(-1)?.kg??(ws.alt?'':last)??(String(e.load||'').match(/(\d+(?:\.\d+)?)\s*ק/)?.[1]??''))}"></div>
+    <div><label for="setReps">חזרות</label><input id="setReps" inputmode="numeric" value="${esc(done.at(-1)?.reps??(String(e.reps).match(/\d+/)?.[0]||''))}"></div></div>
+    <p class="hint">${last!=null&&!ws.alt?`בפעם הקודמת: ${last} ק״ג`:esc(e.load||'')}</p>
+    <button class="pri" type="submit" style="min-height:60px;font-size:20px">${e.timed?'בוצע':'סט בוצע'}</button>
+    <div class="row">${e.timed?'':'<button class="sec" type="button" data-a="hard">קשה מדי</button>'}<button class="ghost" type="button" data-a="nextex">דלגי על התרגיל</button></div>
+   </form></div>`;
+}
+function persistProgress(status){
+  const l=log(todayKey());l.workouts=(l.workouts||[]).filter(x=>!(x.forDate===ws.k&&x.status==='progress'));
+  l.workouts.push({id:ws.w.id,name:ws.w.name,forDate:ws.k,status,ex:ws.ex,set:ws.set,sets:ws.sets,started:ws.started,...(ws.alt?{alt:ws.alt,sos:ws.sos||{}}:{}),...(status==='done'?{finished:Date.now()}:{})});
+  return saveLog(todayKey());
+}
+function doneSet(){
+  const e=ws.w.exercises[ws.ex];const kg=num($('setKg').value),reps=num($('setReps').value);
+  (ws.sets[e.name]=ws.sets[e.name]||[]).push({kg,reps});
+  ws.set++;
+  const lastSet=ws.set>=(num(e.sets)||1);
+  if(lastSet){ws.ex++;ws.set=0}
+  persistProgress('progress');
+  if(ws.ex>=ws.w.exercises.length)return finishScreen();
+  drawWorkout();
+  const rest=num(e.rest)||0;
+  if(rest>0)runRest(rest,lastSet?ws.w.exercises[ws.ex].name:null);
+}
+function runRest(sec,nextName){
+  clearInterval(restT);let end=Date.now()+sec*1000;
+  say(`מנוחה ${sec} שניות.`);
+  const box=$('restBox');
+  const tick=()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));const b=$('restBox');if(!b)return clearInterval(restT);
+    b.innerHTML=`<div class="card" style="text-align:center"><span class="lab">מנוחה</span><div class="timer" aria-live="off">${left}</div><span class="lab" aria-live="polite">${left?'':'יאללה, הסט הבא'}</span><div class="row" style="justify-content:center"><button class="sec" data-a="rest+">+15 שנ׳</button><button class="ghost" data-a="restskip">דלגי על המנוחה</button></div></div>`;
+    if(!left){clearInterval(restT);say(nextName?`עוברים ל${nextName}.`:'הסט הבא.');setTimeout(()=>{const b=$('restBox');if(b)b.innerHTML=''},1500)}};
+  restT=setInterval(tick,500);tick();
+  window.__rest={add:()=>{end+=15000;tick()},skip:()=>{end=Date.now();tick()}};
+}
+function finishScreen(){
+  clearInterval(restT);
+  $('overlay').innerHTML=`<div class="wrap" style="max-width:560px;text-align:center"><h2 class="big pop" style="font-size:120px">סגרת!</h2>
+  <p class="sub">${esc(ws.w.name)} · ${Math.round((Date.now()-ws.started)/60000)} דקות</p>
+  <h3 style="margin-top:20px">כמה זה היה קשה? (1 קל מאוד · 10 מקסימום)</h3><div class="rpe">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="sec" data-a="rpe" data-v="${n}">${n}</button>`).join('')}</div>
+  <div class="field" style="margin-top:14px;text-align:start"><label for="wNote">הערה למאמן (לא חובה)</label><input id="wNote" placeholder="למשל: הברך הציקה בלאנג׳"></div></div>`;
+  say('סגרת! כל הכבוד. כמה זה היה קשה, מאחת עד עשר?');
+}
+
+/* ---------- Claude helpers ---------- */
+async function estimateMeal(text){
+  const m=text.match(/(\d+)\s*קק/),p=text.match(/(\d+)\s*(ג׳?\s*)?חלבון/);
+  if(APP&&!m)return{kcal:0,protein:p?+p[1]:0,pending:true};
+  if(m||!sample)return{kcal:m?+m[1]:0,protein:p?+p[1]:0,est:false};
+  const r=await sample(`הערכה תזונתית לארוחה בישראל. ארוחה: "${text}". החזירי JSON בלבד: {"kcal":מספר,"protein":מספר_גרם}`,{modelTier:'quick'});
+  const j=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1));
+  return{kcal:Math.round(num(j.kcal)||0),protein:Math.round(num(j.protein)||0),est:true};
+}
+async function weeklyReview(){
+  const since=key(addDays(new Date(),-14));
+  const logs=Object.values(S.logs).filter(l=>l.date>=since);
+  dialog(`<h3>מנתחת את השבועיים האחרונים…</h3><div class="sk"><i></i><i></i></div>`);
+  try{
+    const r=await sample(`את מאמנת כושר מקצועית. נתחי את הביצוע של המתאמנת ב-14 הימים האחרונים ועדכני את התכנית. עברית, גוף שני נקבה.
+פרופיל: ${JSON.stringify(S.profile)}
+תכנית נוכחית: ${JSON.stringify({workouts:S.plan.workouts,progression:S.plan.progression})}
+יומן (סטים בפועל, תחושת מאמץ RPE, דילוגים וסיבות, ארוחות, משקל): ${JSON.stringify(logs)}
+כללים: אם כל הסטים בתרגיל הגיעו לקצה העליון של טווח החזרות ו-RPE עד 8, העלי משקל או חזרות. אם RPE 9-10 או דילוגים בגלל כאב, הורידי עומס או החליפי תרגיל. אם יש הרבה דילוגים בגלל זמן, קצרי אימונים. רשומות עם alt/sos הן חלופה ליום של עייפות, כאב, מחלה או מחזור, ו-status rest הוא מנוחה מוצדקת: אל תספרי אותן כפספוס ואל תקדמי לפיהן משקלים. שלוש פעמים עייפות או כאב בשבועיים: הקלי. אחרי מחלה: שבוע קל. שמרי על אותם id ואותו מבנה.
+החזירי JSON בלבד: {"changes":["שינוי ולמה, משפט אחד"],"workouts":[...אותו מבנה...],"message":"2-3 משפטים ישירים למתאמנת על השבוע"}`,{modelTier:'complex'});
+    const j=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1));
+    if(!Array.isArray(j.workouts)||!j.workouts.length)throw 0;
+    const plan={...S.plan,workouts:j.workouts,history:[...(S.plan.history||[]),{date:todayKey(),changes:j.changes||[],message:j.message||''}]};
+    await put('coach/plan',plan);
+    dialog(`<h3>עדכון שבועי</h3><p>${esc(j.message||'')}</p><ul>${(j.changes||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul><button class="pri" data-a="close">הבנתי</button>`);render();
+  }catch(e){dialog(`<h3>העדכון לא הצליח</h3><p class="sub">Claude לא החזיר עדכון תקין. התכנית לא השתנתה. נסי שוב בעוד כמה דקות.</p><button class="sec" data-a="close">סגירה</button>`)}
+}
+const RR=['SU','MO','TU','WE','TH','FR','SA'];
+async function syncCalendar(){
+  const p=S.profile,plan=S.plan;if(!mcp||!p)return;
+  dialog(`<h3>מכניסה ליומן…</h3><div class="sk"><i></i></div>`);
+  const out=[];let fail=0;
+  for(const id of S.settings.cal||[]){try{await mcp.callTool('Google Calendar','delete_event',{eventId:id,notificationLevel:'NONE'})}catch(e){}}
+  for(const d of p.days){
+    const w=plan.workouts.find(x=>x.id===plan.schedule[d]);let st=fromKey(planStart()>todayKey()?planStart():todayKey());while(st.getDay()!==d)st=addDays(st,1);
+    const [h,m]=(p.time||'20:30').split(':').map(Number);const mins=num(w.minutes)||40;
+    const s=`${key(st)}T${pad(h)}:${pad(m)}:00`,eDt=new Date(st);eDt.setHours(h,m+mins,0);const e=`${key(eDt)}T${pad(eDt.getHours())}:${pad(eDt.getMinutes())}:00`;
+    try{
+      const r=await mcp.callTool('Google Calendar','create_event',{summary:`🏋️ ${w.name} · ${w.focus||''}`.trim(),startTime:s,endTime:e,recurrenceData:[`RRULE:FREQ=WEEKLY;BYDAY=${RR[d]}`],
+        description:`המאמן: ${w.exercises.map(x=>`${x.name} ${x.sets}×${x.reps}`).join(' · ')}\nפותחים את אפליקציית המאמן ולוחצים "התחילי אימון".`,
+        overrideReminders:[{method:'popup',minutes:60},{method:'popup',minutes:10}],colorId:'6'});
+      const pl=r?.payload||{};const eid=pl.id||pl.eventId||pl.event?.id;if(eid)out.push(eid);
+    }catch(err){fail++}
+  }
+  await put('coach/settings',{...S.settings,cal:out});
+  dialog(fail?`<h3>חלק מהאירועים לא נכנסו</h3><p class="sub">${p.days.length-fail} מתוך ${p.days.length} נכנסו. בדקי שהיומן מחובר ונסי שוב מעמוד התכנית.</p><button class="sec" data-a="close">סגירה</button>`:`<h3>האימונים ביומן</h3><p class="sub">${p.days.length} אירועים חוזרים, עם התראה שעה ו־10 דקות לפני.</p><button class="pri" data-a="close">מעולה</button>`);
+  render();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-a],[data-day],[data-eq],[data-r]');if(!b)return;
+  if(b.dataset.day!=null){const d=+b.dataset.day;ob.days=ob.days.includes(d)?ob.days.filter(x=>x!==d):[...ob.days,d];b.setAttribute('aria-pressed',ob.days.includes(d));return}
+  if(b.dataset.eq){const e=b.dataset.eq;ob.equip=ob.equip.includes(e)?ob.equip.filter(x=>x!==e):[...ob.equip,e];b.setAttribute('aria-pressed',ob.equip.includes(e));return}
+  if(b.dataset.r){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(b.dataset.r==='כאב או פציעה')$('painNote').hidden=!on;return}
+  const a=b.dataset.a,tk=todayKey();
+  if(a==='close')return closeDialog();
+  if(a==='onb')return openOnboarding();
+  if(a==='times')return timesDialog();
+  if(a==='obclose'){$('overlay').hidden=true;return render()}
+  if(a==='obback'){S.profile=readOb();ob.step--;return drawOnb()}
+  if(a==='start')return startWorkout(b.dataset.k);
+  if(a==='sos'){sosC={k:b.dataset.k};return sosDialog()}
+  if(a==='sosstate'){sosC.state=b.dataset.v;return sosDialog()}
+  if(a==='sosarea'){sosC.area=b.dataset.v;return sosDialog()}
+  if(a==='sosback'){if(sosC.area)sosC.area=null;else sosC.state=null;return sosDialog()}
+  if(a==='sosgo'){
+    const sos={state:sosC.state,...(sosC.area?{area:sosC.area}:{})};closeDialog();clearInterval(restT);tts?.stop?.();
+    if(b.dataset.v!=='rest')return startWorkout(sosC.k,b.dataset.v,sos);
+    if(ws&&!$('overlay').hidden)persistProgress('progress');
+    sosOffDay(sos);await saveLog(tk);ws=null;$('overlay').hidden=true;render();return toast('נרשמה מנוחה');
+  }
+  if(a==='sosreg'){const l=log(tk),pr=inProgress(sosC.k);if(pr){delete pr.alt;delete pr.sos;pr.ex=0;pr.set=0}await saveLog(tk);closeDialog();ws=null;$('overlay').hidden=true;return render()}
+  if(a==='sosundo'){const l=log(tk);delete l.sosOff;l.workouts=l.workouts.filter(x=>x.status!=='rest');await saveLog(tk);return render()}
+  if(a==='skip')return skipDialog(b.dataset.k);
+  if(a==='doskip'){
+    const rs=[...document.querySelectorAll('#reasons [aria-pressed=true]')].map(x=>x.dataset.r),txt=$('skipText').value.trim();
+    if(S.settings.strict!=='normal'&&!txt&&!rs.length){$('skipErr').hidden=false;$('skipText').setAttribute('aria-invalid','true');return}
+    const l=log(tk),k=b.dataset.k;l.skips.push({forDate:k,reason:[...rs,txt].filter(Boolean).join(' · '),at:Date.now()});
+    if(S.settings.strict==='normal')l.workouts.push({forDate:k,status:'skipped',id:sched(fromKey(k))?.id});
+    await saveLog(tk);closeDialog();render();toast(S.settings.strict==='normal'?'האימון ירד מהשבוע':'האימון עבר ליום הבא');return;
+  }
+  if(a==='postpone'){
+    const l=log(tk);
+    if(S.settings.strict!=='normal'&&l.postpones>=1){dialog(`<h3>כבר דחית היום</h3><p class="sub">במצב קשוח יש דחייה אחת ביום. עכשיו זה להתחיל, או לדלג עם סיבה.</p><div class="row"><button class="pri" data-a="close">בסדר</button></div>`);return}
+    l.postpones=(l.postpones||0)+1;await saveLog(tk);render();toast('נדחה ב־30 דקות. זה הזמן.');return;
+  }
+  if(a==='water'){const l=log(tk);l.water=Math.max(0,(l.water||0)+(+b.dataset.v));await saveLog(tk);return render()}
+  if(a==='weight')return weightDialog();
+  if(a==='food'){location.hash='#food';return}
+  if(a==='ate'){const m=S.plan.nutrition.menu[+b.dataset.i],l=log(tk);l.meals.push({text:`${m.meal}: ${m.items}`,kcal:num(m.kcal)||0,protein:num(m.protein)||0,at:Date.now()});await saveLog(tk);render();return toast('נרשם')}
+  if(a==='delmeal'){const l=log(tk);l.meals.splice(+b.dataset.i,1);await saveLog(tk);return render()}
+  if(a==='logout')return APP.logout();
+  if(a==='cal')return syncCalendar();
+  if(a==='review')return weeklyReview();
+  if(a==='rebuild'){dialog(`<h3>לבנות תכנית חדשה?</h3><p class="sub">היומן וההתקדמות נשמרים. התרגילים והתפריט יוחלפו${APP?' בסיכום של יום ראשון':''}.</p><div class="row"><button class="pri" data-a="dorebuild">כן, לבנות</button><button class="sec" data-a="close">ביטול</button></div>`);return}
+  if(a==='dorebuild'){closeDialog();return buildPlan(S.profile)}
+  if(a==='strict'){await put('coach/settings',{...S.settings,strict:b.value});render();return toast('נשמר')}
+  if(a==='tts'){await put('coach/settings',{...S.settings,tts:b.checked});return}
+  if(a==='copy'){try{await navigator.clipboard.writeText(JSON.stringify({profile:S.profile,plan:S.plan,settings:S.settings,logs:S.logs},null,1));toast('הועתק')}catch(e){toast('ההעתקה נחסמה')}return}
+  if(a==='reset'){dialog(`<h3>איפוס מלא</h3><p class="sub">מוחק פרופיל, תכנית ויומן. אי אפשר לשחזר. כדי לאשר, הקלידי: מחיקה</p><input id="resetIn" autocomplete="off"><div class="row"><button class="ghost danger" data-a="doreset">מחקי הכול</button><button class="sec" data-a="close">ביטול</button></div>`);return}
+  if(a==='doreset'){if($('resetIn').value.trim()!=='מחיקה')return toast('צריך להקליד: מחיקה');
+    if(db){for(const k of Object.keys(S.logs))await db.doc('logs/'+k).delete().catch(()=>{});for(const k of['profile','plan'])await db.doc('coach/'+k).delete().catch(()=>{})}
+    S.profile=null;S.plan=null;S.logs={};saveLocal();closeDialog();location.hash='#today';return render()}
+  if(a==='wexit'){clearInterval(restT);await persistProgress('progress');$('overlay').hidden=true;tts?.stop?.();return render()}
+  if(a==='hard'){const i=$('setKg'),v=num(i.value);if(v){i.value=Math.max(0,Math.round(v*0.85*2)/2);toast('הורדתי משקל. איכות לפני כמות.')}return}
+  if(a==='nextex'){ws.ex++;ws.set=0;await persistProgress('progress');return drawWorkout()}
+  if(a==='rest+')return window.__rest?.add();
+  if(a==='restskip')return window.__rest?.skip();
+  if(a==='rpe'){const l=log(tk);await persistProgress('done');const w=l.workouts.at(-1);w.rpe=+b.dataset.v;w.note=$('wNote')?.value||'';if(ws.alt)sosOffDay(ws.sos);await saveLog(tk);
+    $('overlay').hidden=true;ws=null;location.hash='#today';render();toast('נשמר. נתראה באימון הבא.');}
+});
+document.addEventListener('submit',async ev=>{
+  ev.preventDefault();const f=ev.target;
+  if(f.id==='obForm'){const p=readOb();if(!validOb(p))return;S.profile=p;put('coach/profile',p);if(ob.step<4){ob.step++;return drawOnb()}return buildPlan(p)}
+  if(f.id==='setForm')return doneSet();
+  if(f.id==='timesForm'){const t=readTime(),d=[...ob.days].sort();$('timeErr').hidden=!!t;$('daysErr').hidden=!!d.length;if(!t||!d.length)return;
+    const same=JSON.stringify(d)===JSON.stringify([...S.profile.days].sort());await put('coach/profile',{...S.profile,days:d,time:t});
+    if(!same){const sc={};d.forEach((x,i)=>sc[x]=S.plan.workouts[i%S.plan.workouts.length].id);await put('coach/plan',{...S.plan,schedule:sc})}
+    closeDialog();render();toast('נשמר');if(S.settings.cal?.length&&mcp)dialog(`<h3>לעדכן גם ביומן גוגל?</h3><div class="row"><button class="pri" data-a="cal">עדכון היומן</button><button class="sec" data-a="close">אחר כך</button></div>`);return}
+  if(f.id==='wForm'){const v=num($('wIn').value);if(!(v>=30&&v<=250)){$('wErr').hidden=false;$('wIn').setAttribute('aria-invalid','true');return}
+    const l=log(todayKey());l.weight=v;await saveLog(todayKey());closeDialog();render();return toast('נרשם')}
+  if(f.id==='mealForm'){const t=$('mealText').value.trim();if(!t)return;const btn=f.querySelector('button');btn.disabled=true;btn.textContent='מעריכה…';
+    try{const e=await estimateMeal(t);const l=log(todayKey());l.meals.push({text:t,...e,at:Date.now()});await saveLog(todayKey());render();toast('נרשם')}
+    catch(e){btn.disabled=false;btn.textContent='רשמי';toast('Claude לא זמין. כתבי למשל "300 קק״ל 25 חלבון"')}}
+});
+addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+
+/* ---------- boot ---------- */
+function useLocal(){
+  S.local=true;try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){Object.assign(S,{profile:d.profile,plan:d.plan,settings:{...S.settings,...d.settings},logs:d.logs||{}})}}catch(e){}
+  S.ready=true;render();
+}
+const _render=render;
+render=function(){_render();const c=$('wchart');if(c){ro.disconnect();ro.observe(c);drawChart()}};
+render();
+(async()=>{
+  if(APP)await APP.ready;
+  const use=(APP||window.claude)?.use?.bind(APP||window.claude);
+  if(!use)return useLocal();
+  const t=setTimeout(()=>{if(!S.ready&&APP){$('view').innerHTML='<p class="oops">אין חיבור לאינטרנט, ועוד אין נתונים שמורים במכשיר. ברגע שיהיה חיבור הכול ייטען.</p>';return}if(!S.ready){S.err='הטעינה לוקחת יותר מדי זמן. מציגה את מה ששמור במכשיר.';useLocal()}},10000);
+  use('sample').then(x=>{sample=x;render()}).catch(()=>{});
+  use('tts').then(x=>{tts=x}).catch(()=>{});
+  use('mcp').then(x=>{mcp=x;render()}).catch(()=>{});
+  db=await use('db').catch(()=>null);
+  if(!db){clearTimeout(t);return useLocal()}
+  let gotC=false,gotL=false;
+  const ready=()=>{if(gotC&&gotL&&!S.ready){clearTimeout(t);S.ready=true;S.local=false;S.err=null}render()};
+  db.collection('coach').onSnapshot(sn=>{sn.docs.forEach(d=>{S[d.id]=d.id==='settings'?{...S.settings,...d.data()}:{...d.data()}});if(!sn.metadata?.fromCache||sn.docs.length)gotC=true;ready()},e=>{S.err='לא הצלחתי לקרוא את הנתונים.';gotC=true;ready()});
+  db.collection('logs').onSnapshot(sn=>{sn.docs.forEach(d=>{const id=d.id;if(!(ws&&id===todayKey()))S.logs[id]=JSON.parse(JSON.stringify(d.data()))});if(!sn.metadata?.fromCache||sn.docs.length)gotL=true;ready()},e=>{gotL=true;ready()});
+})();
+}
+</script>
+</body>
+</html>
