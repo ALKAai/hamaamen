@@ -23,6 +23,18 @@ async function rest(q,opt={},again){
   if(r.status===401&&!again)return rest(q,opt,true);
   if(!r.ok)throw Object.assign(new Error('rest '+r.status),{status:r.status});return r;
 }
+/* צילומי אוכל: תיקייה פרטית, קישור זמני ל-7 ימים */
+async function store(path,opt){
+  const r=await fetch(URL_+'/storage/v1/'+path,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+await token(),...opt.headers}});
+  if(!r.ok)throw Object.assign(new Error('storage '+r.status),{status:r.status});return r.json();
+}
+async function photo(blob){
+  const f=new Date().toISOString().slice(0,10)+'-'+crypto.randomUUID()+'.jpg';
+  await store('object/food/'+f,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
+  const j=await store('object/sign/food/'+f,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"expiresIn":604800}'});
+  return{file:f,url:URL_+'/storage/v1'+j.signedURL};
+}
+const delPhoto=f=>store('object/food',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[f]})});
 const saveQ=()=>{put('hm-queue',queue);put('hm-cache',cache)};
 function emit(){for(const s of subs){const pre=s.c+'/',docs=Object.keys(cache).filter(k=>k.startsWith(pre)).map(k=>({id:k.slice(pre.length),data:()=>cache[k]}));s.fn({docs,metadata:{fromCache:!fresh}})}}
 let fresh=false;
@@ -107,7 +119,7 @@ if(V){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
   addEventListener('hashchange',()=>{if(newV&&newV!==V)update()});
 }
-window.coachApp={version:V,update,ready,logout,use:n=>n==='db'?Promise.resolve(db):n==='tts'&&'speechSynthesis'in window?Promise.resolve(tts):Promise.reject(new Error('unavailable'))};
+window.coachApp={photo,delPhoto,version:V,update,ready,logout,use:n=>n==='db'?Promise.resolve(db):n==='tts'&&'speechSynthesis'in window?Promise.resolve(tts):Promise.reject(new Error('unavailable'))};
 addEventListener('DOMContentLoaded',()=>{if(!ses)login();else if(h.get('type')==='recovery')login('','new');else go()});
 if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 })();
