@@ -88,6 +88,7 @@ h3{font-size:20px;margin-bottom:8px}
 button.day{border:0;font-weight:400;padding:8px 2px}
 .dish{padding:12px 0;border-top:1px solid var(--line)}.dish:first-of-type{border-top:0}.dish b{font-size:17px}
 .shop label{display:flex;gap:12px;align-items:center;min-height:44px;margin:0;font-weight:400;border-top:1px solid var(--line)}.shop label:first-of-type{border-top:0}
+.gear small{display:block;color:var(--mute);font-size:14px;line-height:1.4}.gear label{padding:8px 0}
 .shop input,.ck input{width:24px;min-height:24px;flex:none}.shop span{flex:1}.shop input:checked~*{text-decoration:line-through;color:var(--mute)}
 .ck{display:flex;gap:10px;align-items:center;font-weight:400}
 .sosopt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:start;min-height:60px;padding:8px 14px;border-color:var(--line);font-weight:400}
@@ -276,6 +277,48 @@ function vidDialog(i,name){
   <div class="row"><button class="pri" data-a="close">הבנתי</button><a class="ghost" href="${q}" target="_blank" rel="noopener">${v?'פתיחה ביוטיוב':'חיפוש ביוטיוב'}</a></div>`);
 }
 
+/* ---------- ציוד לאימון ---------- */
+/* נגזר מהטקסט של התכנית, כדי להתעדכן לבד כשהמאמן משנה תרגילים */
+function gear(w){
+  const m=new Map(),add=(n,f,opt)=>{const x=m.get(n)||{n,f:[],opt:true};if(f&&!x.f.includes(f))x.f.push(f);if(!opt)x.opt=false;m.set(n,x)};
+  const scan=(t,f)=>{
+    if(/TRX/i.test(t))add('TRX תלוי ומכוון',f,/או ב-?TRX/i.test(t));
+    if(/כיסא/.test(t))add('כיסא יציב, בלי גלגלים',f);
+    if(/מזרן|בשכיבה|דד באג|ציפור|פלאנק|גשר ישבן|חתול|תנוחת ילד|על שש|בכריעה/.test(t))add('מזרן',f);
+    if(/גומיי?ה/.test(t))add('גומיית התנגדות',f);
+    if(/קיר|פתח דלת/.test(t))add('קיר פנוי או משקוף',f);
+    if(/אופניים|הליכון|הליכה/.test(t))add('אופניים או הליכון (או הליכה בחוץ)',f);
+    if(/ירך אחורית/.test(t))add('מגבת',f);
+  };
+  for(const e of w.exercises||[]){
+    const l=String(e.load||''),opt=/ללא משקל|בלי משקל/.test(l),kg=/(\d+(?:\.\d+)?)\s*ק["״]?ג/.exec(l)?.[1];
+    if(/כדור/.test(l))add('משקולת כדור'+(kg?` ${kg} ק״ג`:''),e.name,opt);
+    else if(/צלחת/.test(l))add('משקולת צלחת',e.name,opt);
+    else if(kg&&/לכל יד/.test(l))add(`2 משקולות יד של ${kg} ק״ג`,e.name,opt);
+    else if(kg||/משקל קל|משקולת|משקולות/.test(l))add(opt?'משקולת קלה':'משקולת: '+l,e.name,opt);
+    scan(e.name+' '+l,e.name);
+  }
+  scan(w.warmup||'','חימום');scan(w.cooldown||'','מתיחות בסוף');
+  add('בקבוק מים','');
+  return [...m.values()].sort((a,b)=>a.opt-b.opt);
+}
+const gearOn=k=>{try{const x=JSON.parse(localStorage.getItem('coach-gear')||'{}');return x.k===k?x.on:[]}catch(e){return []}};
+function gearList(w,k){
+  const on=gearOn(k);
+  return `<div class="shop gear">${gear(w).map(g=>`<label><input type="checkbox" data-a="gear" data-k="${k}" data-v="${esc(g.n)}" ${on.includes(g.n)?'checked':''}><span>${esc(g.n)}${g.opt?' · לא חובה':''}${g.f.length?`<small>${esc(g.f.join(' · '))}</small>`:''}</span></label>`).join('')}</div>`;
+}
+function gearCard(w,k){
+  const g=gear(w),n=g.filter(x=>gearOn(k).includes(x.n)).length;
+  return `<div class="card"><h3>להכין לפני שמתחילים</h3><p class="sub">${n===g.length?'הכול מוכן. אפשר להתחיל.':n?`${n} מתוך ${g.length} מוכנים.`:'כל מה שצריך לאימון הזה. מסמנים מה כבר מוכן.'}</p>${gearList(w,k)}</div>`;
+}
+function nextGear(moved){
+  const t=new Date();
+  if(moved)return `<details class="card" open><summary>להכין לאימון הבא: ${esc(moved.name)}, מחר</summary>${gearList(moved,key(t))}</details>`;
+  for(let i=1;i<8;i++){const d=addDays(t,i),k=key(d),w=k>=planStart()&&sched(d);
+    if(w)return `<details class="card" open><summary>להכין לאימון הבא: ${esc(w.name)}, ${i===1?'מחר':'יום '+DAYS[d.getDay()]}</summary>${gearList(w,k)}</details>`}
+  return '';
+}
+
 /* ---------- שתייה, פעילות וימים קודמים ---------- */
 const DRINKS=[['מי סודה',0],['תה',0],['קפה שחור',1],['קפה עם משקה צמחי',20],['גזוז',40],['משקה דיאט',0],['מיץ',45],['אחר',0]];
 const SIZES=[200,250,330,500];
@@ -411,7 +454,7 @@ function vToday(){
   }
   const lastW=weights().slice(-1)[0];
   const preview=c?`<div class="card"><h3>מה באימון</h3>${cw.exercises.map(e=>`<div class="ex"><b>${esc(e.name)}</b><span class="w">${esc(e.sets)} × ${esc(e.reps)}</span><small>${esc(!pr?.alt&&lastLoad(e.name)!=null?'בפעם הקודמת '+lastLoad(e.name)+' ק״ג':e.load||'')}</small>${vidBtn(e.name)?`<div class="vids">${vidBtn(e.name)}</div>`:''}</div>`).join('')}</div>`:'';
-  return `<section class="view"><div class="cols"><div class="stack">${hero}${preview}</div>
+  return `<section class="view"><div class="cols"><div class="stack">${hero}${c?gearCard(cw,c.k):nextGear(todayW&&!l.sosOff&&!covered(tk)&&skippedToday(tk)&&S.settings.strict!=='normal'?todayW:null)}${preview}</div>
   <div class="stack" style="margin-top:8px">
    <div class="grid2">
     <div class="tile shout"><span class="lab">רצף</span><span class="num">${streak()}</span><span>ימים ברצף</span></div>
@@ -441,6 +484,7 @@ function vPlan(){
   ${weekStrip()}
    <div class="card"><h3>ימים ושעה</h3><p class="sub">${esc([(S.profile?.days||[]).map(d=>DAYS[d]).join(', '),S.profile?.time].filter(Boolean).join(' · '))}</p><button class="pri" data-a="times">שינוי ימים ושעה</button></div>
   ${p.workouts.map(w=>`<div class="card"><h3>${esc(w.name)} <span class="lab">· ${esc(w.focus||'')} · ${esc(w.minutes)} דק׳</span></h3>
+   <p class="note"><b>ציוד:</b> ${esc(gear(w).map(g=>g.n+(g.opt?' (לא חובה)':'')).join(' · '))}</p>
    ${w.warmup?`<p class="lab">חימום: ${esc(w.warmup)}</p>${vidsIn(w.warmup)}`:''}
    ${w.exercises.map(e=>`<div class="ex"><b>${esc(e.name)}</b><span class="w">${esc(e.sets)} × ${esc(e.reps)}</span><small>${esc([e.load,e.rest?'מנוחה '+e.rest+' שנ׳':'',e.cue].filter(Boolean).join(' · '))}</small>${vidBtn(e.name)?`<div class="vids">${vidBtn(e.name)}</div>`:''}</div>`).join('')}
    ${w.cooldown?`<p class="lab">שחרור: ${esc(w.cooldown)}</p>${vidsIn(w.cooldown)}`:''}</div>`).join('')}
@@ -869,6 +913,7 @@ document.addEventListener('click',async ev=>{
   if(a==='doswap'){const f=JSON.parse(JSON.stringify(S.food||{})),k=b.dataset.k,old=key(addDays(new Date(),-14));f.swaps=f.swaps||{};for(const x in f.swaps)if(x<old)delete f.swaps[x];(f.swaps[k]=f.swaps[k]||{})[b.dataset.i]=b.dataset.v;await put('coach/food',f);closeDialog();render();return toast('הוחלף')}
   if(a==='ater'){const r=MENU.recipes[b.dataset.v],k=b.dataset.k,l=log(k);(l.meals=l.meals||[]).push({text:r.name,kcal:r.kcal,protein:r.protein,at:Date.now()});await saveLog(k);closeDialog();render();return toast('נרשם')}
   if(a==='sdays'){shopDays=+b.dataset.v;return render()}
+  if(a==='gear'){const k=b.dataset.k,on=gearOn(k).filter(x=>x!==b.dataset.v);if(b.checked)on.push(b.dataset.v);try{localStorage.setItem('coach-gear',JSON.stringify({k,on}))}catch(e){}return render()}
   if(a==='buy'){const f={...(S.food||{})},x={...(f.bought||{})};if(b.checked)x[b.dataset.v]=1;else delete x[b.dataset.v];f.bought=x;put('coach/food',f);return render()}
   if(a==='sclear'){await put('coach/food',{...(S.food||{}),bought:{}});return render()}
   if(a==='scopy'){try{await navigator.clipboard.writeText('רשימת קניות\n'+shopList().map(c=>`\n${c.c}\n`+c.items.map(x=>`- ${x.n}: ${x.q}`).join('\n')).join('\n'));toast('הועתק')}catch(e){toast('ההעתקה נחסמה')}return}
