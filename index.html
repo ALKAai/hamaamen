@@ -300,7 +300,10 @@ function gear(w){
   }
   scan(w.warmup||'','חימום');scan(w.cooldown||'','מתיחות בסוף');
   add('בקבוק מים','');
-  return [...m.values()].sort((a,b)=>a.opt-b.opt);
+  /* פריטים מאותו סוג ברצף: משקולות, רצועות, כיסא ומזרן, קיר, מכשיר, מגבת ומים */
+  const ord=[/^משקולת כדור/,/^משקולת צלחת/,/^2 משקולות/,/^משקולת/,/^TRX/,/^גומיית/,/^כיסא/,/^מזרן/,/^קיר/,/^אופניים/,/^מגבת/,/^בקבוק/],at=x=>ord.findIndex(r=>r.test(x.n));
+  const kg=x=>+(/של (\d+(?:\.\d+)?)/.exec(x.n)?.[1]||0);
+  return [...m.values()].sort((a,b)=>at(a)-at(b)||kg(b)-kg(a));
 }
 const gearOn=k=>{try{const x=JSON.parse(localStorage.getItem('coach-gear')||'{}');return x.k===k?x.on:[]}catch(e){return []}};
 function gearList(w,k){
