@@ -116,6 +116,7 @@ svg.fig{display:block;width:100%;max-height:240px;background:var(--bg);border-ra
 .seg2{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.seg2 .chip{padding:0 4px;border-radius:var(--r)}
 .q{display:grid;gap:6px}.q>b{font-size:15px}
 .lib{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.lib:first-of-type{border-top:0}.lib b{font-size:17px}
+.chip.mt{margin-top:6px;padding:0 12px;font-size:.85em}
 .thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
 .pace{font:var(--disp);font-size:64px;text-align:center;color:var(--accent);min-height:1em}
 </style>
@@ -137,10 +138,10 @@ svg.fig{display:block;width:100%;max-height:240px;background:var(--bg);border-ra
 <div class="dialog" id="dialog" hidden role="dialog" aria-modal="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script>window.hmV="202612291305"</script>
-<script src="app-shell.js?202612291305"></script>
-<script src="menu.js?202612291305"></script>
-<script src="library.js?202612291305"></script>
+<script>window.hmV="202612291439"</script>
+<script src="app-shell.js?202612291439"></script>
+<script src="menu.js?202612291439"></script>
+<script src="library.js?202612291439"></script>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -539,11 +540,19 @@ async function shrink(file){
   c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   return new Promise((a,b)=>c.toBlob(x=>x?a(x):b(new Error('img')),'image/jpeg',.72));
 }
+const MTYPES=['בוקר','ביניים','צהריים','ערב'];
+const mtHour=at=>{const d=new Date(at),h=d.getHours()+d.getMinutes()/60;return h>=5&&h<10?'בוקר':h>=12&&h<15.5?'צהריים':h>=18&&h<22?'ערב':'ביניים'};
+const mtText=t=>{const x=/^(?:ארוחת[ -])?(בוקר|צהריים|ערב|ביניים|נשנוש)(?![א-ת])/.exec(String(t||'').trim());return x?x[1]==='נשנוש'?'ביניים':x[1]:''};
+// סוג הארוחה: מה שנבחר, אחרת לפי הטקסט, אחרת לפי שעת הרישום. ביום שעבר השעה לא אומרת כלום
+const mealType=(m,k)=>m.type||mtText(m.text)||(m.at&&key(new Date(m.at))===k?mtHour(m.at):'');
+function mtypeDialog(k,i){const m=S.logs[k]?.meals?.[i];if(!m)return;const c=mealType(m,k);
+  dialog(`<h3>איזו ארוחה זו?</h3><p class="sub">${esc(m.text)}</p><div class="grid2">${MTYPES.map(t=>`<button class="chip" data-a="setmtype" data-k="${k}" data-i="${i}" data-v="${t}" aria-pressed="${t===c}">${t}</button>`).join('')}</div><button class="ghost" data-a="close">סגירה</button>`)}
+async function addMeal(k,m){const l=log(k);m={...m,at:Date.now()};const t=mealType(m,k);if(t)m.type=t;(l.meals=l.meals||[]).push(m);await saveLog(k);return t?-1:l.meals.length-1}
 async function mealPhoto(file){
   const t=$('mealText')?.value.trim()||'',k=fdk();toast('מעלה את התמונה…');
   let p;try{p=await APP.photo(await shrink(file))}catch(e){return toast(e instanceof TypeError?'אין חיבור. אפשר לרשום במילים':'התמונה לא נשמרה. אפשר לרשום במילים')}
-  const l=log(k);(l.meals=l.meals||[]).push({text:t||'ארוחה מצולמת',kcal:0,protein:0,pending:true,photo:p.url,file:p.file,at:Date.now()});
-  await saveLog(k);render();toast('נשמר. המאמן יעריך הערב');
+  const i=await addMeal(k,{text:t||'ארוחה מצולמת',kcal:0,protein:0,pending:true,photo:p.url,file:p.file});
+  render();toast('נשמר. המאמן יעריך הערב');if(i>=0)mtypeDialog(k,i);
 }
 function cleanPhotos(){ // קישור התמונה תקף 7 ימים, ואז היא נמחקת
   if(!APP?.delPhoto)return;const old=Date.now()-7*864e5;
@@ -661,9 +670,9 @@ function vFood(){
     <div class="tile"><span class="lab">חלבון (ג׳)</span><span class="num">${Math.round(eat.protein)}<small style="font-size:.45em">/${tg.protein}</small></span><span class="bar"><i style="width:${pct(eat.protein,tg.protein)}%"></i></span></div>
    </div>
    <div class="card"><h3>מה אכלת ${esc(dayName(k))}</h3>
-    ${(l.meals||[]).length?l.meals.map((m,i)=>`<div class="meal">${m.photo?`<img class="thumb" src="${esc(m.photo)}" alt="" loading="lazy">`:''}<span style="flex:1">${esc(m.text)}<br><span class="lab">${esc(Math.round(m.kcal||0))} קק״ל · ${esc(Math.round(m.protein||0))} ג׳ חלבון${m.est?' · הערכה':''}${m.pending?' · המאמן ישלים הערב':''}</span></span><button class="ghost" data-a="delmeal" data-i="${i}" aria-label="מחיקת ארוחה">✕</button></div>`).join(''):`<p class="sub">עוד לא נרשמה ארוחה. ארוחה מהתפריט נכנסת בלחיצה אחת.</p>`}
-    <form id="mealForm" class="stack" style="margin-top:12px"><div><label for="mealText">ארוחה אחרת</label><input id="mealText" placeholder="למשל: 2 ביצים, פרוסת לחם מלא, סלט" autocomplete="off"></div>
-    <div class="row"><button class="pri" type="submit">רשמי</button><span class="hint">${APP?'בלי מספרים, המאמן יעריך קלוריות וחלבון הערב':sample?'Claude יעריך קלוריות וחלבון':'בלי Claude: אפשר לכתוב "300 קק״ל 25 חלבון"'}</span></div>${APP?.photo?'<div><button class="sec" type="button" data-a="mphoto">צילום הארוחה</button><input id="mealPic" type="file" accept="image/*" hidden><p class="hint">מומלץ לכתוב קודם מה בצלחת: זה עוזר להערכה. המאמן ישלים קלוריות וחלבון הערב. התמונה פרטית ונמחקת אחרי שבוע.</p></div>':''}</form>
+    ${(l.meals||[]).length?l.meals.map((m,i)=>`<div class="meal">${m.photo?`<img class="thumb" src="${esc(m.photo)}" alt="" loading="lazy">`:''}<span style="flex:1">${esc(m.text)}<br><span class="lab">${esc(Math.round(m.kcal||0))} קק״ל · ${esc(Math.round(m.protein||0))} ג׳ חלבון${m.est?' · הערכה':''}${m.pending?' · המאמן ישלים הערב':''}</span><br><button class="chip mt" data-a="mtype" data-i="${i}" aria-label="סוג הארוחה: ${mealType(m,k)||'לא נבחר'}. שינוי">${mealType(m,k)||'לבחור סוג'} ▾</button></span><button class="ghost" data-a="delmeal" data-i="${i}" aria-label="מחיקת ארוחה">✕</button></div>`).join(''):`<p class="sub">עוד לא נרשמה ארוחה. ארוחה מהתפריט נכנסת בלחיצה אחת.</p>`}
+    <form id="mealForm" class="stack" style="margin-top:12px">${APP?.photo?'<div><button class="pri" type="button" data-a="mphoto">צילום הארוחה</button><input id="mealPic" type="file" accept="image/*" hidden><p class="hint">מספיק תמונה, בלי לכתוב. המאמן יזהה מה בצלחת וישלים קלוריות וחלבון הערב. התמונה פרטית ונמחקת אחרי שבוע.</p></div>':''}<div><label for="mealText">${APP?.photo?'או לכתוב במילים':'ארוחה אחרת'}</label><input id="mealText" placeholder="למשל: 2 ביצים, פרוסת לחם מלא, סלט" autocomplete="off"></div>
+    <div class="row"><button class="${APP?.photo?'sec':'pri'}" type="submit">רשמי</button><span class="hint">${APP?'בלי מספרים, המאמן יעריך קלוריות וחלבון הערב':sample?'Claude יעריך קלוריות וחלבון':'בלי Claude: אפשר לכתוב "300 קק״ל 25 חלבון"'}</span></div></form>
    </div>
    <div class="card"><h3>שתייה · ${cur} מתוך ${tg.water} כוסות</h3>
     <div class="row"><span>מים: <b>${l.water||0}</b></span><button class="sec" data-a="water" data-k="${k}" data-v="-1" aria-label="פחות כוס מים">−</button><button class="pri" data-a="water" data-k="${k}" data-v="1" aria-label="עוד כוס מים">+</button><button class="sec" data-a="drink" data-k="${k}">משקה אחר</button></div>
@@ -1061,7 +1070,7 @@ document.addEventListener('click',async ev=>{
   if(a==='recipe')return recipeDialog(b.dataset.v,b.dataset.k,+b.dataset.i);
   if(a==='swap')return swapDialog(b.dataset.k,+b.dataset.i);
   if(a==='doswap'){const f=JSON.parse(JSON.stringify(S.food||{})),k=b.dataset.k,old=key(addDays(new Date(),-14));f.swaps=f.swaps||{};for(const x in f.swaps)if(x<old)delete f.swaps[x];(f.swaps[k]=f.swaps[k]||{})[b.dataset.i]=b.dataset.v;await put('coach/food',f);closeDialog();render();return toast('הוחלף')}
-  if(a==='ater'){const r=MENU.recipes[b.dataset.v],k=b.dataset.k,l=log(k);(l.meals=l.meals||[]).push({text:r.name,kcal:r.kcal,protein:r.protein,at:Date.now()});await saveLog(k);closeDialog();render();return toast('נרשם')}
+  if(a==='ater'){const r=MENU.recipes[b.dataset.v],k=b.dataset.k,t=mtText(MENU.slots[r.slot]?.[0]);await addMeal(k,{text:r.name,kcal:r.kcal,protein:r.protein,...(t?{type:t}:{})});closeDialog();render();return toast('נרשם')}
   if(a==='sdays'){shopDays=+b.dataset.v;return render()}
   if(a==='gear'){const k=b.dataset.k,on=gearOn(k).filter(x=>x!==b.dataset.v);if(b.checked)on.push(b.dataset.v);try{localStorage.setItem('coach-gear',JSON.stringify({k,on}))}catch(e){}return render()}
   if(a==='buy'){const f={...(S.food||{})},x={...(f.bought||{})};if(b.checked)x[b.dataset.v]=1;else delete x[b.dataset.v];f.bought=x;put('coach/food',f);return render()}
@@ -1088,7 +1097,9 @@ document.addEventListener('click',async ev=>{
   if(a==='libx'){stopLib();ws=play=null;$('overlay').hidden=true;return render()}
   if(a==='mphoto')return $('mealPic').click();
   if(a==='food'){fdDay=null;foodTab='day';location.hash='#food';return}
-  if(a==='ate'){const m=S.plan.nutrition.menu[+b.dataset.i],l=log(tk);l.meals.push({text:`${m.meal}: ${m.items}`,kcal:num(m.kcal)||0,protein:num(m.protein)||0,at:Date.now()});await saveLog(tk);render();return toast('נרשם')}
+  if(a==='ate'){const m=S.plan.nutrition.menu[+b.dataset.i],t=mtText(m.meal);await addMeal(tk,{text:`${m.meal}: ${m.items}`,kcal:num(m.kcal)||0,protein:num(m.protein)||0,...(t?{type:t}:{})});render();return toast('נרשם')}
+  if(a==='mtype')return mtypeDialog(fdk(),+b.dataset.i);
+  if(a==='setmtype'){const k=b.dataset.k,m=log(k).meals[+b.dataset.i];if(m){m.type=b.dataset.v;await saveLog(k)}closeDialog();render();return toast('עודכן')}
   if(a==='delmeal'){const k=fdk(),l=log(k),[m]=l.meals.splice(+b.dataset.i,1);if(m?.file)APP?.delPhoto?.(m.file).catch(()=>{});await saveLog(k);return render()}
   if(a==='update'){const r=await APP.update(true);return toast(r==='ok'?'זו הגרסה האחרונה':r==='new'?'מתעדכן…':'אין חיבור כרגע')}
   if(a==='logout')return APP.logout();
@@ -1141,8 +1152,8 @@ document.addEventListener('submit',async ev=>{
     const l=log(todayKey());l.weight=v;await saveLog(todayKey());closeDialog();render();return toast('נרשם')}
   if(f.id==='stForm'){const t=$('stIn').value.replace(/[,\s]/g,''),v=/^\d+$/.test(t)?+t:-1;if(v<0||v>100000){$('stErr').hidden=false;$('stIn').setAttribute('aria-invalid','true');return}
     const l=log(todayKey());l.steps=v;await saveLog(todayKey());closeDialog();render();return toast('נרשם')}
-  if(f.id==='mealForm'){const t=$('mealText').value.trim();if(!t)return;const btn=f.querySelector('button');btn.disabled=true;btn.textContent='מעריכה…';
-    try{const k=fdk(),e=await estimateMeal(t),l=log(k);(l.meals=l.meals||[]).push({text:t,...e,at:Date.now()});await saveLog(k);render();toast('נרשם')}
+  if(f.id==='mealForm'){const t=$('mealText').value.trim();if(!t)return;const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='מעריכה…';
+    try{const k=fdk(),e=await estimateMeal(t),i=await addMeal(k,{text:t,...e});render();toast('נרשם');if(i>=0)mtypeDialog(k,i)}
     catch(e){btn.disabled=false;btn.textContent='רשמי';toast('Claude לא זמין. כתבי למשל "300 קק״ל 25 חלבון"')}}
 });
 document.addEventListener('change',ev=>{if(ev.target.id==='mealPic'&&ev.target.files[0])return mealPhoto(ev.target.files[0]);if(ev.target.id==='actDate'&&ev.target.value){act.k=ev.target.value;actFor()}});
