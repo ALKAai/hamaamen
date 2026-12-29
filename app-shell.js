@@ -92,7 +92,22 @@ async function logout(){
 const h=new URLSearchParams(location.hash.slice(1));
 if(h.get('access_token')){keep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')});history.replaceState(null,'',location.pathname)}
 const tts={speak:async(t,o)=>{const u=new SpeechSynthesisUtterance(t);u.lang=o?.language==='he'?'he-IL':o?.language||'he-IL';speechSynthesis.cancel();speechSynthesis.speak(u)},stop:()=>speechSynthesis.cancel()};
-window.coachApp={ready,logout,use:n=>n==='db'?Promise.resolve(db):n==='tts'&&'speechSynthesis'in window?Promise.resolve(tts):Promise.reject(new Error('unavailable'))};
+/* ---------- עדכון גרסה: נבדק בפתיחה ובכל חזרה לאפליקציה ---------- */
+const V=window.hmV||'';let newV='';
+const idle=()=>['overlay','dialog'].every(i=>document.getElementById(i)?.hidden!==false)&&!(/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)&&document.activeElement.value);
+const swap=()=>{sessionStorage.setItem('hm-tried',newV);location.reload()};
+async function update(manual){
+  try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;newV=(await r.text()).trim()}catch(e){return 'offline'}
+  if(!/^\d{12}$/.test(newV)||newV===V)return 'ok';
+  if(manual||(idle()&&sessionStorage.getItem('hm-tried')!==newV)){swap();return 'new'}
+  return 'wait';
+}
+if(V){
+  addEventListener('load',()=>setTimeout(update,800));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+  addEventListener('hashchange',()=>{if(newV&&newV!==V)update()});
+}
+window.coachApp={version:V,update,ready,logout,use:n=>n==='db'?Promise.resolve(db):n==='tts'&&'speechSynthesis'in window?Promise.resolve(tts):Promise.reject(new Error('unavailable'))};
 addEventListener('DOMContentLoaded',()=>{if(!ses)login();else if(h.get('type')==='recovery')login('','new');else go()});
-if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 })();

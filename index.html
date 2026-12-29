@@ -130,8 +130,9 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <div class="dialog" id="dialog" hidden role="dialog" aria-modal="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="app-shell.js"></script>
-<script src="menu.js"></script>
+<script>window.hmV="202612291146"</script>
+<script src="app-shell.js?202612291146"></script>
+<script src="menu.js?202612291146"></script>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -572,6 +573,7 @@ function vSettings(){
   </div><div class="stack">
    <div class="card"><h3>הפרופיל והזמנים</h3><p class="sub">${esc([p.days?.map(d=>DSH[d]).join(' '),p.time,p.minutes?p.minutes+' דק׳':''].filter(Boolean).join(' · '))}</p><div class="row"><button class="pri" data-a="times">שינוי ימים ושעה</button><button class="sec" data-a="onb">עריכת השאלון ובניית תכנית</button></div></div>
    <div class="card"><h3>גיבוי</h3><button class="sec" data-a="copy">העתיקי את כל הנתונים</button></div>
+   ${APP?.version?`<div class="card"><h3>גרסה</h3><p class="sub">${esc(APP.version.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$3.$2.$1, $4:$5'))}. האפליקציה מתעדכנת לבד בפתיחה.</p><button class="sec" data-a="update">בדיקת עדכון</button></div>`:''}
    ${APP?'<div class="card"><h3>חשבון</h3><button class="sec" data-a="logout">התנתקות מהמכשיר הזה</button></div>':''}
    <div class="card"><h3>איפוס</h3><p class="sub">מוחק פרופיל, תכנית ויומן. אי אפשר לשחזר.</p><button class="ghost danger" data-a="reset">איפוס מלא</button></div>
   </div></div></section>`;
@@ -925,6 +927,7 @@ document.addEventListener('click',async ev=>{
   if(a==='food'){fdDay=null;foodTab='day';location.hash='#food';return}
   if(a==='ate'){const m=S.plan.nutrition.menu[+b.dataset.i],l=log(tk);l.meals.push({text:`${m.meal}: ${m.items}`,kcal:num(m.kcal)||0,protein:num(m.protein)||0,at:Date.now()});await saveLog(tk);render();return toast('נרשם')}
   if(a==='delmeal'){const k=fdk(),l=log(k);l.meals.splice(+b.dataset.i,1);await saveLog(k);return render()}
+  if(a==='update'){const r=await APP.update(true);return toast(r==='ok'?'זו הגרסה האחרונה':r==='new'?'מתעדכן…':'אין חיבור כרגע')}
   if(a==='logout')return APP.logout();
   if(a==='cal')return syncCalendar();
   if(a==='review')return weeklyReview();
