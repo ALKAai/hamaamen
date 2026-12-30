@@ -138,10 +138,10 @@ svg.fig{display:block;width:100%;max-height:240px;background:var(--bg);border-ra
 <div class="dialog" id="dialog" hidden role="dialog" aria-modal="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script>window.hmV="202612291439"</script>
-<script src="app-shell.js?202612291439"></script>
-<script src="menu.js?202612291439"></script>
-<script src="library.js?202612291439"></script>
+<script>window.hmV="202612300938"</script>
+<script src="app-shell.js?202612300938"></script>
+<script src="menu.js?202612300938"></script>
+<script src="library.js?202612300938"></script>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -238,6 +238,7 @@ const VID=[
 [/גשר ישבן עם עצירה/,'vtnpY_fYJ4M',['שוכבים על הגב, ברכיים כפופות, כפות רגליים על הרצפה.','נושפים ומרימים אגן עד קו ישר מהכתפיים לברכיים.','נשארים למעלה 3 שניות בנשימה רציפה, ויורדים לאט.']],
 [/גשר ישבן/,'PhTDzR0TpZs',['שוכבים על הגב, ברכיים כפופות, כפות רגליים על הרצפה.','נושפים, מכווצים ישבן ומרימים אגן עד קו ישר מהכתפיים לברכיים.','יורדים לאט. התנועה מהישבן, לא מהגב התחתון.']],
 [/דדליפט/,'hQgFixeXdZo',['עומדים ברוחב האגן, משקולת לפני הירכיים, ברכיים מעט כפופות.','שולחים את האגן לאחור והגב נשאר ישר. המשקולת יורדת צמוד לרגליים.','עוצרים כשמרגישים מתיחה באחורי הירך, נושפים וחוזרים לעמידה.']],
+[/מכרע.*כיסא/,'',['עומדים ליד כיסא יציב ומחזיקים קלות במשענת.','לוקחים צעד קצר לאחור ומורידים את הברך האחורית לכיוון הרצפה.','נושפים, דוחפים מהעקב הקדמי וחוזרים. היד על הכיסא רק עוזרת לאיזון.']],
 [/מכרע|לאנג/,'PgT4haKU2IU',['אוחזים בידיות ה-TRX, מרפקים כפופים ורצועות מתוחות.','לוקחים צעד קצר לאחור ומורידים את הברך האחורית לכיוון הרצפה.','נושפים, דוחפים מהעקב הקדמי וחוזרים. הרצועות רק עוזרות לאיזון.']],
 [/צדפה/,'gFyIjunfbbg',['שוכבים על הצד, ברכיים כפופות, רגל על רגל.','כפות הרגליים צמודות, ופותחים את הברך העליונה כמו צדפה.','האגן לא מתגלגל לאחור. סוגרים לאט.']],
 [/דד ?באג/,'VRpXreaHz7w',['שוכבים על הגב, ירכיים וברכיים ב-90 מעלות, ידיים לתקרה.','נושפים ומורידים עקב אחד לנגיעה קלה ברצפה.','מחזירים ומחליפים רגל. הגב התחתון לא מתרומם.']],
@@ -283,10 +284,10 @@ function vidsIn(text){
   return found.length?`<div class="vids">${found.sort((a,b)=>a.at-b.at).map(f=>`<button class="vid" type="button" data-a="vid" data-i="${f.i}" data-n="${esc(nm[f.t]||f.t)}">${esc(nm[f.t]||f.t)}</button>`).join('')}</div>`:'';
 }
 function vidDialog(i,name){
-  const fi=figOf(name),own=fi>=0&&!/גביע/.test(name)&&CL.steps(fi),v=own?null:VID[i],st=own||v?.[2],q='https://www.youtube.com/'+(v?'watch?v='+v[1]:'results?search_query='+encodeURIComponent(name+' תרגיל הדגמה'));
-  const yt=v?`<div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${v[1]}?playsinline=1&rel=0" title="סרטון הדגמה: ${esc(name)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="hint">הסרטון באנגלית. מספר הסטים, החזרות והמשקל הם לפי התכנית, לא לפי הסרטון.</p>`:'';
+  const fi=figOf(name),own=fi>=0&&!/גביע/.test(name)&&CL.steps(fi),v=own?null:VID[i],st=own||v?.[2],q='https://www.youtube.com/'+(v?.[1]?'watch?v='+v[1]:'results?search_query='+encodeURIComponent(name+' תרגיל הדגמה'));
+  const yt=v?.[1]?`<div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${v[1]}?playsinline=1&rel=0" title="סרטון הדגמה: ${esc(name)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="hint">הסרטון באנגלית. מספר הסטים, החזרות והמשקל הם לפי התכנית, לא לפי הסרטון.</p>`:'';
   dialog(`<h3>${esc(name)}</h3>${fi>=0?CL.fig(fi):''}${st?`<ol style="margin:0;padding-inline-start:22px">${st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${fi>=0&&yt?`<details><summary>סרטון של מדריך</summary>${yt}</details>`:yt}${!st&&fi<0?'<p class="sub">לתרגיל הזה עוד אין הדגמה.</p>':''}
-  <div class="row"><button class="pri" data-a="close">הבנתי</button><a class="ghost" href="${q}" target="_blank" rel="noopener">${v?'פתיחה ביוטיוב':'חיפוש ביוטיוב'}</a></div>`);
+  <div class="row"><button class="pri" data-a="close">הבנתי</button><a class="ghost" href="${q}" target="_blank" rel="noopener">${v?.[1]?'פתיחה ביוטיוב':'חיפוש ביוטיוב'}</a></div>`);
 }
 
 /* ---------- ציוד לאימון ---------- */
@@ -637,7 +638,7 @@ function vPlan(){
   ${CL?`<div class="card"><h3>סוגי אימון</h3><p class="sub">אירובי, פילאטיס, יוגה, מתיחות, רצפת אגן, הרגעה וקליסטניקס.</p><button class="pri" data-a="types">לספרייה</button></div>`:''}
   ${p.summary?`<p class="note">${esc(p.summary)}</p>`:''}
   ${weekStrip()}
-   <div class="card"><h3>ימים ושעה</h3><p class="sub">${esc([(S.profile?.days||[]).map(d=>DAYS[d]).join(', '),S.profile?.time].filter(Boolean).join(' · '))}</p><button class="pri" data-a="times">שינוי ימים ושעה</button></div>
+   <div class="card"><h3>ימים, זמן וציוד</h3><p class="sub">${esc([(S.profile?.days||[]).map(d=>DAYS[d]).join(', '),S.profile?.time,S.profile?.minutes?S.profile.minutes+' דק׳':''].filter(Boolean).join(' · '))}</p><div class="row"><button class="pri" data-a="equip">שינוי זמן וציוד</button><button class="sec" data-a="times">ימים ושעה בלבד</button></div></div>
   ${p.workouts.map(w=>`<div class="card"><h3>${esc(w.name)} <span class="lab">· ${esc(w.focus||'')} · ${esc(w.minutes)} דק׳</span></h3>
    <p class="note"><b>ציוד:</b> ${esc(gear(w).map(g=>g.n+(g.opt?' (לא חובה)':'')).join(' · '))}</p>
    ${w.warmup?`<p class="lab">חימום: ${esc(w.warmup)}</p>${vidsIn(w.warmup)}`:''}
@@ -723,7 +724,7 @@ function vSettings(){
    <div class="card"><h3>רמת קשיחות</h3>${lv.map(([v,t,d])=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-bottom:12px"><input type="radio" name="strict" value="${v}" ${s.strict===v?'checked':''} style="width:22px;min-height:22px;margin-top:3px" data-a="strict"><span><b>${t}</b><br><span class="lab">${d}</span></span></label>`).join('')}</div>
    <div class="card"><h3>קריינות באימון</h3><label style="display:flex;gap:10px;font-weight:400"><input type="checkbox" id="ttsOn" ${s.tts?'checked':''} style="width:22px;min-height:22px" data-a="tts"> להקריא תרגילים וסוף מנוחה${tts?'':' (לא זמין כאן)'}</label></div>
   </div><div class="stack">
-   <div class="card"><h3>הפרופיל והזמנים</h3><p class="sub">${esc([p.days?.map(d=>DSH[d]).join(' '),p.time,p.minutes?p.minutes+' דק׳':''].filter(Boolean).join(' · '))}</p><div class="row"><button class="pri" data-a="times">שינוי ימים ושעה</button><button class="sec" data-a="onb">עריכת השאלון ובניית תכנית</button></div></div>
+   <div class="card"><h3>הפרופיל והזמנים</h3><p class="sub">${esc([p.days?.map(d=>DSH[d]).join(' '),p.time,p.minutes?p.minutes+' דק׳':''].filter(Boolean).join(' · '))}</p><div class="row"><button class="pri" data-a="times">שינוי ימים ושעה</button><button class="sec" data-a="onb">עריכת השאלון</button></div></div>
    <div class="card"><h3>גיבוי</h3><button class="sec" data-a="copy">העתיקי את כל הנתונים</button></div>
    ${APP?.version?`<div class="card"><h3>גרסה</h3><p class="sub">${esc(APP.version.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$3.$2.$1, $4:$5'))}. האפליקציה מתעדכנת לבד בפתיחה.</p><button class="sec" data-a="update">בדיקת עדכון</button></div>`:''}
    ${APP?'<div class="card"><h3>חשבון</h3><button class="sec" data-a="logout">התנתקות מהמכשיר הזה</button></div>':''}
@@ -753,7 +754,7 @@ function weightDialog(){
 let ob={step:0};
 const OB_STEPS=['גוף','מטרה','בריאות','זמנים','אוכל'];
 function resumeStep(p){return S.plan?0:'cook' in p||'time' in p?4:'conditions' in p?3:'goal' in p?2:'age' in p?1:0}
-function openOnboarding(){const p=S.profile||{};ob={step:resumeStep(p)};ob.days=p.days||[];ob.equip=p.equip||[];drawOnb()}
+function openOnboarding(step){const p=S.profile||{};ob={step:resumeStep(p)};ob.days=p.days||[];ob.equip=[...new Set((p.equip||[]).flatMap(e=>e==='הליכון / אופניים'?['הליכון','אופניים']:[e]))];if(step!=null)ob.step=step;drawOnb()}
 function obField(id,label,attrs='',hint=''){const v=S.profile?.[id]??'';return `<div class="field"><label for="${id}">${label}</label><input id="${id}" value="${esc(v)}" ${attrs}>${hint?`<div class="hint">${hint}</div>`:''}<div class="err" id="${id}Err" hidden></div></div>`}
 function obSelect(id,label,opts,def){const v=S.profile?.[id]??def??opts[0];return `<div class="field"><label for="${id}">${label}</label><select id="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></div>`}
 function timePick(v){const[h,m]=(v||':').split(':');const mins=['00','15','30','45'];if(m&&!mins.includes(m))mins.push(m);
@@ -789,7 +790,7 @@ function drawOnb(){
   ][s];
   o.innerHTML=`<div class="wrap" style="max-width:560px"><div class="row" style="justify-content:space-between"><span class="lab">שלב ${s+1} מתוך 5 · ${OB_STEPS[s]}</span>${S.plan?'<button class="ghost" data-a="obclose">סגירה</button>':''}</div>
    <div class="steps">${OB_STEPS.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>
-   <form id="obForm">${body()}<div class="row">${s?'<button class="sec" type="button" data-a="obback">חזרה</button>':''}<button class="pri" type="submit">${s<4?'המשך':'בני לי תכנית'}</button></div></form></div>`;
+   <form id="obForm">${body()}<div class="row">${s?'<button class="sec" type="button" data-a="obback">חזרה</button>':''}${S.plan?`<button class="pri" type="submit" value="fin">שמירה</button>${s<4?'<button class="sec" type="submit">המשך לשלב הבא</button>':''}`:`<button class="pri" type="submit">${s<4?'המשך':'בני לי תכנית'}</button>`}</div></form></div>`;
   o.querySelector('input,select,textarea')?.focus();
 }
 function readOb(){
@@ -812,10 +813,103 @@ function validOb(p){
   return ok;
 }
 
+/* ---------- התאמה מיידית של האימונים לזמן ולציוד שבפרופיל ---------- */
+/* התכנית המלאה נשמרת ב-plan.base, כדי שאפשר יהיה לחזור אליה כשמחזירים זמן או ציוד */
+const isCardio=e=>/דקות|דק׳/.test(e.reps||'')&&/הליכה|אופניים|הליכון|אינטרוול/.test(e.name||'');
+const KEEP=/דד ?באג|ציפור|פלאנק|גשר|Y-?T/;
+function estMin(w){
+  const m=t=>num((/(\d+(?:\.\d+)?)\s*דק/.exec(t||'')||[])[1])||0;
+  return m(w.warmup)+m(w.cooldown)+w.exercises.reduce((a,e)=>{if(isCardio(e))return a+m(e.reps);
+    return a+((num(e.sets)||1)*((/לכל/.test(e.reps)?70:40)+(num(e.rest)||0))+30)/60},0);
+}
+function ownGear(p){
+  const q=p.equip||[],t=q.join(' ')+' '+(p.equipOther||'');
+  return{trx:/TRX/i.test(t),w:/משקולות יד|קטלבל/.test(t),plate:/צלחת/.test(t),band:/גומי/.test(t),cardio:/הליכון|אופניים/.test(t)};
+}
+function fixEx(e,g,all){
+  const x={...e},by=re=>all.find(y=>re.test(y.name)&&!/TRX/i.test(y.name));
+  if(!g.trx&&/TRX/i.test(x.name+' '+(x.load||'')+' '+(x.cue||''))){
+    if(/ או ב-?TRX/i.test(x.name))x.name=x.name.replace(/ או ב-?TRX/i,'');
+    else if(/חתירה/.test(x.name)){const y=by(g.w?/חתירה/:/Y-?T/);if(!y)return null;return{...fixEx(y,g,all),sets:x.sets}}
+    else if(/מכרע|לאנג/.test(x.name)){x.name='מכרע אחורי עם אחיזה בכיסא';x.cue='צעד קצר, אחיזה קלה במשענת של כיסא יציב לאיזון ולהגנה על הקרסול'}
+    else if(/סקוואט/.test(x.name)){x.name='סקוואט לכיסא, משקל גוף';x.cue='ירידה לאט עד נגיעה בכיסא, נשיפה בעלייה'}
+    else if(/TRX/i.test(x.name+' '+(x.load||'')))return null;
+  }
+  if(!g.band&&/גומי/.test(x.name+' '+(x.load||'')))return null;
+  const l=x.load||'';
+  if(/צלחת/.test(l)){if(!g.plate)x.load='משקל גוף'}
+  else if(!g.w&&/ק["״]?ג|משקולת/.test(l)){
+    if(/ללא משקל|בלי משקל/.test(l))x.load='ללא משקל';
+    else if(/סקוואט|דדליפט|גשר|מכרע|לאנג/.test(x.name)){x.load='משקל גוף';x.name=x.name.replace('סקוואט גביע לישיבה על כיסא','סקוואט לכיסא, משקל גוף')}
+    else if(/לחיצת חזה/.test(x.name)){x.name='לחיצת חזה בשיפוע נגד קיר';x.load='משקל גוף';x.cue='גוף ישר כקרש, נשיפה בדחיפה'}
+    else return null;
+  }
+  if(!g.cardio&&isCardio(x)){x.name=/אינטרוול/.test(x.name)?'הליכה בקצב משתנה, בחוץ או במקום':'הליכה בחוץ או במקום, קצב בינוני';x.load='קצב שמאפשר לדבר'}
+  return x;
+}
+function adaptW(w,p,all,dg){
+  const g=ownGear(p),T=num(p.minutes)||num(w.minutes)||40,B=num(w.minutes)||40,o={...w},seen=new Set(),log=[];
+  o.exercises=[];
+  for(const e of w.exercises){const x=fixEx(e,g,all),dup=x&&(seen.has(x.name)||w.exercises.some(y=>y!==e&&y.name===x.name));
+    if(!x||dup){log.push(`${e.name}: ירד`);continue}
+    if(x.name!==e.name)log.push(`${e.name}: הוחלף ב${x.name}`);else if(x.load!==e.load)log.push(`${e.name}: ${x.load}`);
+    seen.add(x.name);o.exercises.push(x)}
+  const setC=d=>{const e=o.exercises.find(isCardio);if(!e)return false;const i=o.exercises.indexOf(e),n=num(/\d+/.exec(e.reps)?.[0])||0;
+    o.exercises[i]={...e,reps:e.reps.replace(/\d+/,Math.max(4,n+d))};return true};
+  if(T<B){
+    if(T<=20){o.warmup='3 דקות: נשימת 360 עם כיווץ עדין של רצפת האגן, חתול-פרה, סיבובי אגן בעמידה';o.cooldown='דקה: תנוחת ילד'}
+    const over=()=>estMin(o)>T*1.1,st=()=>o.exercises.filter(e=>!isCardio(e));
+    const drop=min=>{while(over()&&st().length>min){const e=st().filter(x=>!KEEP.test(x.name)).pop()||st().pop();o.exercises=o.exercises.filter(x=>x!==e);const i=log.findIndex(t=>t.endsWith(': הוחלף ב'+e.name));if(i>=0)log[i]=log[i].split(': הוחלף')[0]+': ירד';else log.push(`${e.name}: ירד`)}};
+    if(over())setC(-2);
+    drop(4);
+    if(over()&&T<=20&&st().length>2)o.exercises=o.exercises.filter(e=>!isCardio(e));
+    drop(3);
+    if(over())o.exercises=o.exercises.map(e=>isCardio(e)?e:{...e,sets:Math.max(1,(num(e.sets)||1)-1)});
+    o.minutes=T;
+  }else if(T>B){const d=Math.min(10,T-B);if(setC(d))o.minutes=B+d}
+  if(!o.exercises.some(e=>/בהונות/.test(e.name)))o.focus=(o.focus||'').replace(/,? ?חיזוק קרסוליים/,'');
+  if(log.length||o.minutes!==w.minutes)dg.push({n:w.name,log});
+  return o;
+}
+const canonW=ws=>JSON.stringify(ws.map(w=>[w.id,w.minutes,(w.exercises||[]).map(e=>[e.name,e.sets,e.reps,e.load])]));
+/* מחזיר את רשימת השינויים, או null אם שום דבר באימונים לא השתנה */
+async function applyProfile(p){
+  const pl=S.plan;if(!pl?.workouts?.length)return null;
+  const src=pl.base?.sig===canonW(pl.workouts)?pl.base.workouts:pl.workouts,all=src.flatMap(w=>w.exercises),dg=[];
+  const ws=src.map(w=>adaptW(w,p,all,dg)),ids=ws.map(w=>w.id),days=[...(p.days||[])].map(Number).sort();
+  const sameW=canonW(ws)===canonW(pl.workouts),sameD=!days.length||JSON.stringify(days)===JSON.stringify(Object.keys(pl.schedule||{}).map(Number).sort());
+  const tg={...pl.targets,...targets(p)},sameT=['kcal','protein','water'].every(k=>tg[k]===pl.targets?.[k]);
+  if(sameW&&sameD&&sameT)return null;
+  const out=[],n={...pl,workouts:ws,targets:tg};
+  if(!sameW){
+    const back=canonW(ws)===canonW(src);
+    if(back)delete n.base;else n.base={workouts:src,sig:canonW(ws)};
+    if(back)out.push('האימונים חזרו לגרסה המלאה');
+    for(const d of dg)out.push(`${d.n}: ${ws.find(w=>w.name===d.n).minutes} דק׳${d.log.length?'. '+d.log.join('. '):''}`);
+  }
+  if(num(p.minutes)>Math.max(...ws.map(w=>num(w.minutes)||0)))out.push(`כדי להגיע ל-${p.minutes} דקות צריך תרגילים נוספים. הם ייכנסו בסיכום של יום ראשון`);
+  if(!sameD){n.schedule={};days.forEach((d,i)=>n.schedule[d]=ids[i%ids.length]);out.push('ימי האימון: '+days.map(d=>DAYS[d]).join(', '))}
+  if(!sameT)out.push(`יעד יומי: ${tg.kcal} קק״ל, ${tg.protein} ג׳ חלבון, ${tg.water} כוסות`);
+  const h=[...(pl.history||[])];if(h.at(-1)?.app&&h.at(-1).date===todayKey())h.pop();
+  n.history=[...h,{date:todayKey(),changes:out,message:'',app:true}];
+  await put('coach/plan',n);return out;
+}
+/* בקשה שנשמרה בגרסה הקודמת ולא הגיעה לאימונים */
+let caught=false;
+async function catchUp(){
+  const q=S.request;if(caught||!APP||!S.ready||!S.plan||!S.profile||!q||q.type!=='rebuild'||q.handled||q.applied)return;
+  caught=true;const out=await applyProfile(S.profile);await put('coach/request',{...q,applied:true});if(out){render();savedDialog(out)}
+}
+function savedDialog(out){
+  dialog(`<h3>${out?'האימונים עודכנו':'נשמר'}</h3>${out?`<ul style="margin:0;padding-inline-start:22px">${out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="sub">התשובות נשמרו. באימונים עצמם לא היה מה לשנות.</p>'}
+  <p class="hint">זמן, ימים וציוד שירד מתעדכנים מיד. תרגילים לציוד חדש ושינויים במצב הבריאותי נכנסים בסיכום של יום ראשון. אם יש כאב חדש, עד אז משתמשים ב-SOS.</p>
+  <div class="row"><button class="pri" data-a="goplan">לתכנית המעודכנת</button><button class="ghost" data-a="close">סגירה</button></div>`);
+}
+
 async function buildPlan(p){
-  if(APP&&S.plan){
-    await put('coach/profile',p);await put('coach/request',{type:'rebuild',at:todayKey()});$('overlay').hidden=true;render();
-    return dialog('<h3>השינויים נשמרו</h3><p class="sub">התכנית הנוכחית ממשיכה. המאמן יבנה תכנית מעודכנת בסיכום של יום ראשון, לפי התשובות החדשות.</p><button class="pri" data-a="close">בסדר</button>');
+  if(S.plan&&(APP||!sample)){
+    const out=await applyProfile(p);await put('coach/profile',p);await put('coach/request',{type:'rebuild',at:todayKey(),applied:true});$('overlay').hidden=true;render();
+    return savedDialog(out||ob.out);
   }
   const o=$('overlay');o.hidden=false;
   const tg=targets(p);
@@ -1024,6 +1118,8 @@ document.addEventListener('click',async ev=>{
   const a=b.dataset.a,tk=todayKey();
   if(a==='close')return closeDialog();
   if(a==='onb')return openOnboarding();
+  if(a==='equip')return openOnboarding(3);
+  if(a==='goplan'){closeDialog();location.hash='#plan';return render()}
   if(a==='times')return timesDialog();
   if(a==='obclose'){$('overlay').hidden=true;return render()}
   if(a==='obback'){S.profile=readOb();ob.step--;return drawOnb()}
@@ -1130,7 +1226,7 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('submit',async ev=>{
   ev.preventDefault();const f=ev.target;
-  if(f.id==='obForm'){const p=readOb();if(!validOb(p))return;S.profile=p;put('coach/profile',p);if(ob.step<4){ob.step++;return drawOnb()}return buildPlan(p)}
+  if(f.id==='obForm'){const p=readOb();if(!validOb(p))return;S.profile=p;put('coach/profile',p);if(ob.step<4&&ev.submitter?.value!=='fin'){if(S.plan)ob.out=await applyProfile(p)||ob.out;ob.step++;return drawOnb()}return buildPlan(p)}
   if(f.id==='setForm')return doneSet();
   if(f.id==='timesForm'){const t=readTime(),d=[...ob.days].sort();$('timeErr').hidden=!!t;$('daysErr').hidden=!!d.length;if(!t||!d.length)return;
     const same=JSON.stringify(d)===JSON.stringify([...S.profile.days].sort());await put('coach/profile',{...S.profile,days:d,time:t});
@@ -1179,7 +1275,7 @@ render();
   if(!db){clearTimeout(t);return useLocal()}
   let gotC=false,gotL=false;
   const ready=()=>{if(gotC&&gotL&&!S.ready){clearTimeout(t);S.ready=true;S.local=false;S.err=null;setTimeout(cleanPhotos,4000)}render()};
-  db.collection('coach').onSnapshot(sn=>{sn.docs.forEach(d=>{S[d.id]=d.id==='settings'?{...S.settings,...d.data()}:{...d.data()}});if(!sn.metadata?.fromCache||sn.docs.length)gotC=true;ready()},e=>{S.err='לא הצלחתי לקרוא את הנתונים.';gotC=true;ready()});
+  db.collection('coach').onSnapshot(sn=>{if(!sn.metadata?.fromCache)setTimeout(catchUp,300);sn.docs.forEach(d=>{S[d.id]=d.id==='settings'?{...S.settings,...d.data()}:{...d.data()}});if(!sn.metadata?.fromCache||sn.docs.length)gotC=true;ready()},e=>{S.err='לא הצלחתי לקרוא את הנתונים.';gotC=true;ready()});
   db.collection('logs').onSnapshot(sn=>{sn.docs.forEach(d=>{const id=d.id;if(!(ws&&id===todayKey()))S.logs[id]=JSON.parse(JSON.stringify(d.data()))});if(!sn.metadata?.fromCache||sn.docs.length)gotL=true;ready()},e=>{gotL=true;ready()});
 })();
 }
